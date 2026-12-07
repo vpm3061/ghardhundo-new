@@ -4,7 +4,7 @@ import type { PropertyPillar, WizardFieldProps } from './types'
 
 const PILLAR_TYPES: Record<PropertyPillar, string[]> = {
   residential: ['3BHK Apartment', '4BHK Apartment', 'Penthouse', 'Independent Villa', 'Gated Estate'],
-  commercial: ['Corporate Office Floor', 'High-Street Retail Outlet', 'Showroom'],
+  commercial: ['Corporate Office Floor', 'High-Street Retail Outlet', 'Showroom', 'Studio / Service Apartment', 'Business Suite', 'Office Space', 'Shop-Cum-Office'],
   institutional: ['Warehouse', 'Logistics Park', 'Cold Storage'],
   land: ['PDA / RERA Approved Township', 'Gated Commercial Enclave', 'Development Land'],
 }

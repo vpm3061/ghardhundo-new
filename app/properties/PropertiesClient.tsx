@@ -4,6 +4,8 @@ import PropertyCard from '@/components/PropertyCard'
 import type { Property } from '@/lib/supabase/types'
 import { createClient } from '@/lib/supabase/client'
 import { generatePropertyTags } from '@/lib/property-tags'
+import { builderOptions, matchesBuilder, normalizeCity, CITY_BUILDERS } from '@/lib/builders'
+import { BUYER_PERSONAS, matchesBuyer, matchesBudget } from '@/lib/property-personas'
 
 const TYPE_OPTIONS = [
   { id: 'all', label: 'All properties' },
@@ -30,15 +32,17 @@ const SORT_OPTIONS = [
 type SortOption = typeof SORT_OPTIONS[number]['value']
 
 type Filters = {
+  builder: string
+  buyer: string
   search: string; type: TypeOption; cities: string[]; bhk: string[]
   budget: number | null; status: string[]; sort: SortOption; tag: string
 }
-const DEFAULT: Filters = { search: '', type: 'all', cities: [], bhk: [], budget: null, status: [], sort: 'featured', tag: '' }
+const DEFAULT: Filters = { builder: '', buyer: 'all', search: '', type: 'all', cities: [], bhk: [], budget: null, status: [], sort: 'featured', tag: '' }
 
 function countActive(f: Filters) {
-  return (f.type !== 'all' ? 1 : 0) + (f.cities.length > 0 ? 1 : 0) + (f.bhk.length > 0 ? 1 : 0) +
+  return (f.builder ? 1 : 0) + (f.type !== 'all' ? 1 : 0) + (f.cities.length > 0 ? 1 : 0) + (f.bhk.length > 0 ? 1 : 0) +
     (f.budget !== null ? 1 : 0) + (f.status.length > 0 ? 1 : 0) +
-    (f.tag ? 1 : 0) + (f.sort !== 'featured' ? 1 : 0)
+    (f.tag ? 1 : 0) + (f.sort !== 'featured' ? 1 : 0) + (f.buyer !== 'all' ? 1 : 0)
 }
 
 function Chip({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
@@ -56,6 +60,7 @@ export default function PropertiesClient({
   initialSearch = '',
   initialBhk = '',
   initialBudget = '',
+  initialBuyer = 'all', initialBuilder = '', initialCity = '', initialType = 'all',
 }: {
   properties: Property[]
   userId?: string
@@ -63,9 +68,11 @@ export default function PropertiesClient({
   initialSearch?: string
   initialBhk?: string
   initialBudget?: string
+  initialBuilder?: string; initialCity?: string; initialType?: string
+  initialBuyer?: string
 }) {
   const parsedBudget = /^\d+$/.test(initialBudget) && Number(initialBudget) < BUDGET_OPTIONS.length ? Number(initialBudget) : null
-  const [f, setF] = useState<Filters>({ ...DEFAULT, tag: initialTag, search: initialSearch, bhk: ['3', '4'].includes(initialBhk) ? [initialBhk] : [], budget: parsedBudget })
+  const [f, setF] = useState<Filters>({ ...DEFAULT, builder: builderOptions(initialCity ? [initialCity] : []).includes(initialBuilder) ? initialBuilder : '', cities: initialCity ? [normalizeCity(initialCity)] : [], type: TYPE_OPTIONS.some(t => t.id === initialType) ? initialType as TypeOption : 'all', buyer: BUYER_PERSONAS.some(x => x.id === initialBuyer) ? initialBuyer : 'all', tag: initialTag, search: initialSearch, bhk: ['3', '4'].includes(initialBhk) ? [initialBhk] : [], budget: parsedBudget })
   const [showFilters, setShowFilters] = useState(false)
   const [savedIds, setSavedIds] = useState<Set<string>>(new Set())
 
@@ -83,6 +90,7 @@ export default function PropertiesClient({
   const toggle = <K extends 'cities' | 'bhk' | 'status'>(key: K, val: string) =>
     setF(prev => ({
       ...prev,
+      ...(key === 'cities' ? { builder: '' } : {}),
       [key]: (prev[key] as string[]).includes(val)
         ? (prev[key] as string[]).filter(v => v !== val)
         : [...(prev[key] as string[]), val],
@@ -93,24 +101,24 @@ export default function PropertiesClient({
 
   const filtered = useMemo(() => {
     let list = properties.filter(p => {
+      if (!p.is_active || !matchesBuilder(p.builder, f.builder, f.cities)) return false
+      if (!matchesBuyer(p, f.buyer)) return false
       if (f.search) {
         const q = f.search.toLowerCase()
         if (!p.title.toLowerCase().includes(q) &&
             !p.builder?.toLowerCase().includes(q) &&
             !p.city?.toLowerCase().includes(q) &&
-            !p.sector?.toLowerCase().includes(q)) return false
+            !p.sector?.toLowerCase().includes(q) &&
+            !p.locality?.toLowerCase().includes(q)) return false
       }
       const pillar = p.property_pillar || (p.property_category === 'plot' ? 'land' : p.property_category === 'commercial' ? 'commercial' : 'residential')
       if (f.type !== 'all' && pillar !== f.type) return false
-      if (f.cities.length && !f.cities.some(c => p.city?.toLowerCase() === c.toLowerCase())) return false
+      if (f.cities.length && !f.cities.some(c => normalizeCity(p.city || '').toLowerCase() === c.toLowerCase())) return false
       if (f.bhk.length && !f.bhk.some(b => p.bhk?.includes(b))) return false
       if (f.status.length && !f.status.includes(p.status || '')) return false
       if (f.budget !== null) {
         const { min, max } = BUDGET_OPTIONS[f.budget]
-        const minPrice = p.listing_intent === 'rent' ? p.monthly_rent : p.price_min
-        const maxPrice = p.price_max ?? minPrice
-        if ((maxPrice ?? Infinity) < min) return false
-        if (max < Infinity && (minPrice ?? 0) > max) return false
+        if (!matchesBudget(p, min, max)) return false
       }
       if (f.tag) {
         const propTags = generatePropertyTags(p).map(t => t.replace('#', '').toLowerCase())
@@ -120,7 +128,7 @@ export default function PropertiesClient({
     })
 
     if (f.sort === 'price_asc')  list = [...list].sort((a, b) => (a.price_min ?? Infinity) - (b.price_min ?? Infinity))
-    else if (f.sort === 'price_desc') list = [...list].sort((a, b) => (b.price_max ?? 0) - (a.price_max ?? 0))
+    else if (f.sort === 'price_desc') list = [...list].sort((a, b) => (b.price_max ?? b.price_min ?? 0) - (a.price_max ?? a.price_min ?? 0))
     else if (f.sort === 'newest') list = [...list].sort((a, b) => b.created_at.localeCompare(a.created_at))
     else list = [...list].sort((a, b) => (b.is_featured ? 1 : 0) - (a.is_featured ? 1 : 0))
 
@@ -151,14 +159,19 @@ export default function PropertiesClient({
           <select className="input-dark text-sm mt-2 font-normal normal-case" value=""
             onChange={e => { if (e.target.value && !f.cities.includes(e.target.value)) toggle('cities', e.target.value) }}>
             <option value="">Select City / Micro-market</option>
-            {[...new Set(properties.map(p => p.city).filter((city): city is string => !!city))].sort().map(city => <option key={city} value={city}>{city}</option>)}
+            {[...new Set([...Object.keys(CITY_BUILDERS), ...properties.map(p => normalizeCity(p.city || '')).filter(Boolean)])].sort().map(city => <option key={city} value={city}>{city}</option>)}
           </select>
         </label>
         <div className="flex flex-wrap gap-2">
-          {f.cities.map(city => <Chip key={city} active onClick={() => toggle('cities', city)}>{city} ?</Chip>)}
+          {f.cities.map(city => <Chip key={city} active onClick={() => toggle('cities', city)}>{city} ✕</Chip>)}
         </div>
       </div>
 
+      <label className="text-xs font-semibold text-slate-600">Builder / Developer
+        <select aria-label="Builder / Developer" className="input-dark mt-2 text-sm" value={f.builder} onChange={e => setF(p => ({ ...p, builder: e.target.value }))}>
+          <option value="">All builders / developers</option>{builderOptions(f.cities).map(b => <option key={b}>{b}</option>)}
+        </select>
+      </label>
       {[
         { label: 'BHK',    items: BHK_OPTIONS,                                  key: 'bhk'    as const, labelFn: (b: string) => `${b} BHK` },
         { label: 'Status', items: STATUS_OPTIONS as unknown as string[],         key: 'status' as const },
@@ -243,6 +256,16 @@ export default function PropertiesClient({
         )}
       </div>
 
+      <fieldset className="mb-6">
+        <legend className="mb-2 text-sm font-semibold text-slate-800">Who are you buying for?</legend>
+        <div className="flex flex-wrap gap-2">
+          {BUYER_PERSONAS.map(option => <button key={option.id} type="button" aria-pressed={f.buyer === option.id}
+            onClick={() => setF(prev => ({ ...prev, buyer: option.id }))}
+            className={`max-w-full rounded-full border px-3 py-2 text-left text-xs font-medium transition-colors ${f.buyer === option.id ? 'border-amber-400 bg-amber-100 text-amber-950' : 'border-slate-200 bg-white text-slate-700 hover:bg-amber-50'}`}>
+            {option.label}
+          </button>)}
+        </div>
+      </fieldset>
       <div className="flex gap-6">
         {/* Desktop sidebar */}
         <aside className="hidden lg:block w-60 flex-shrink-0">
@@ -282,6 +305,7 @@ export default function PropertiesClient({
           {/* Active chips row */}
           {(activeCount > 0) && (
             <div className="flex flex-wrap gap-2 mb-4">
+              {f.builder && <button onClick={() => setF(p => ({ ...p, builder: '' }))} className="rounded-full border border-orange-200 px-3 py-1 text-xs">{f.builder} ✕</button>}
               {f.type !== 'all' && (
                 <button onClick={() => setF(p => ({ ...p, type: 'all' }))} suppressHydrationWarning
                   className="flex items-center gap-1 text-xs px-3 py-1 rounded-full font-600 bg-orange-50 text-[#FB923C] border border-orange-200">

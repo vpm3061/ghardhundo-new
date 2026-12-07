@@ -2,16 +2,16 @@ import { createClient } from '@/lib/supabase/server'
 import Link from 'next/link'
 import { pageMetadata, SITE_URL, SITE_DESCRIPTION, jsonLd } from '@/lib/seo'
 
-export const metadata = pageMetadata('India’s Exclusive High-Ticket PropTech Discovery Platform', SITE_DESCRIPTION, '/')
+export const metadata = pageMetadata('India’s Most Trusted Platform for Affordable & Luxury Properties', SITE_DESCRIPTION, '/')
 import Navbar from '@/components/Navbar'
 import ZeroSpamBadge from '@/components/ZeroSpamBadge'
 import MobileNav from '@/components/MobileNav'
 import PropertyCard from '@/components/PropertyCard'
 import AIQuestionnaire from '@/components/AIQuestionnaire'
-import PhoneModal from '@/components/PhoneModal'
 import BannerAd from '@/components/BannerAd'
 import type { Property } from '@/lib/supabase/types'
 import { hideOwnerContact } from '@/lib/property-privacy'
+import DiscoverySearch from '@/components/DiscoverySearch'
 
 export default async function HomePage() {
   const supabase = await createClient()
@@ -19,11 +19,8 @@ export default async function HomePage() {
 
   const userId = user?.id ?? null
 
-  const { data: profile } = user
-    ? await supabase.from('profiles').select('*').eq('id', user.id).single()
-    : { data: null }
-
-  const { data: properties } = await supabase
+  const { data: cityRows } = await supabase.from('properties').select('city').eq('is_active', true)
+  const { data: properties, error: propertiesError } = await supabase
     .from('properties')
     .select('*')
     .eq('is_active', true)
@@ -40,7 +37,6 @@ export default async function HomePage() {
           { "@type": "WebSite", "@id": `${SITE_URL}/#website`, name: "Orenzaa", url: SITE_URL, description: SITE_DESCRIPTION, publisher: { "@id": `${SITE_URL}/#organization` } },
         ],
       }) }} />
-      {userId && profile && !profile.phone && <PhoneModal userId={userId} />}
       <Navbar />
 
       <div className="max-w-5xl mx-auto px-6 pt-6">
@@ -55,8 +51,8 @@ export default async function HomePage() {
             Verified Premium Properties Starting ₹50 Lakhs+
           </div>
           <h1 className="text-5xl md:text-7xl font-heading font-800 text-[#111827] leading-tight mb-6">
-            India’s Exclusive<br />
-            <span className="text-[#FB923C]">High-Ticket PropTech Discovery Platform</span>
+            India’s Most Trusted Platform<br />
+            <span className="text-[#FB923C]">for Affordable &amp; Luxury Properties</span>
           </h1>
           <p className="text-xl text-[#6B7280] max-w-2xl mx-auto mb-10 leading-relaxed">
             Verified Luxury Apartments, Premium Gated Enclaves &amp; Prime Commercial Spaces — Delivered via Private VIP Site Visit Passes.
@@ -76,23 +72,7 @@ export default async function HomePage() {
       {/* Search bar */}
       <section className="bg-[#FAFAF9] py-10 px-6 border-y border-[#E5E7EB]">
         <div className="max-w-4xl mx-auto">
-          <form action="/properties" className="bg-white rounded-2xl border border-[#E5E7EB] shadow-sm p-2 flex gap-2 flex-wrap md:flex-nowrap">
-            <input name="search" aria-label="City or micro-market" placeholder="Any city or micro-market" className="flex-1 min-w-0 px-4 py-3 text-[#374151] bg-transparent border-r border-[#E5E7EB] outline-none text-sm" />
-            <select name="bhk" className="flex-1 px-4 py-3 text-[#374151] bg-transparent border-r border-[#E5E7EB] outline-none text-sm min-w-0">
-              <option value="">Any BHK</option>
-              <option value="3">3 BHK</option>
-              <option value="4">4+ BHK / Penthouse</option>
-            </select>
-            <select name="budget" className="flex-1 px-4 py-3 text-[#374151] bg-transparent border-r border-[#E5E7EB] outline-none text-sm min-w-0">
-              <option value="">Any Budget</option>
-              <option value="0">₹50L – ₹1Cr</option>
-              <option value="1">₹1Cr – ₹5Cr</option>
-              <option value="2">₹5Cr+</option>
-            </select>
-            <button type="submit" className="px-6 py-3 bg-[#FB923C] hover:bg-[#F59E0B] text-white font-semibold rounded-xl transition-all whitespace-nowrap">
-              Search Properties
-            </button>
-          </form>
+          <DiscoverySearch cities={(cityRows || []).map(p => p.city).filter(Boolean)} />
         </div>
       </section>
 
@@ -117,18 +97,11 @@ export default async function HomePage() {
       <section className="bg-[#FAFAF9] py-12 px-6 border-y border-[#E5E7EB]">
         <div className="max-w-2xl mx-auto">
           <div className="text-center mb-8">
-            <p className="text-sm font-medium text-[#FB923C] mb-2">AI Property Match</p>
+            <p className="text-sm font-medium text-[#FB923C] mb-2">Property Requirements</p>
             <h2 className="text-3xl font-heading font-800 text-[#111827]">Find Your Perfect Home</h2>
-            <p className="text-[#6B7280] mt-2 text-sm">Answer 5 questions. Get matched instantly.</p>
+            <p className="text-[#6B7280] mt-2 text-sm">Five quick steps to tell us your requirement and preferred visit slot.</p>
           </div>
-          {userId ? <AIQuestionnaire userId={userId} /> : (
-            <div className="text-center py-8">
-              <p className="text-[#6B7280] text-sm mb-4">Sign in to get AI-matched properties instantly</p>
-              <a href="/login" className="inline-flex items-center gap-2 px-6 py-3 bg-[#FB923C] hover:bg-[#F59E0B] text-white font-semibold rounded-xl transition-all">
-                Sign in Free →
-              </a>
-            </div>
-          )}
+          <AIQuestionnaire userId={userId} />
         </div>
       </section>
 
@@ -142,7 +115,7 @@ export default async function HomePage() {
             </div>
             <Link href="/properties" className="text-sm text-[#FB923C] font-medium hover:underline">View all →</Link>
           </div>
-          {properties && properties.length > 0 ? (
+          {propertiesError ? <p role="alert">Properties could not be loaded. Please refresh and try again.</p> : properties && properties.length > 0 ? (
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
               {(properties as Property[]).map(raw => {
                 const p = hideOwnerContact(raw)
@@ -167,7 +140,7 @@ export default async function HomePage() {
         </div>
         <div className="max-w-5xl mx-auto grid md:grid-cols-3 gap-8">
           {[
-            { step: '01', icon: '🤖', title: 'AI Match', desc: 'Answer 5 questions. Get your property match score instantly.' },
+            { step: '01', icon: '🤖', title: 'Tell us your requirement', desc: 'Choose your purpose, timeline, funding and preferred visit slot.' },
             { step: '02', icon: '🏠', title: 'Site Visit', desc: 'Book a free site visit. We arrange everything for you.' },
             { step: '03', icon: '✅', title: 'Review & Decide', desc: 'Review the property documents and final written quote before you decide.' },
           ].map(item => (
@@ -246,7 +219,7 @@ export default async function HomePage() {
           </div>
           <div className="border-t border-gray-800 pt-6 flex flex-col md:flex-row justify-between items-center gap-4">
             <p className="text-gray-500 text-xs">© 2025 Orenzaa. All rights reserved.</p>
-            <p className="text-gray-500 text-xs">AI-Powered · Privacy First · Zero Pressure</p>
+            <p className="text-gray-500 text-xs">Requirement-led · Privacy First · Zero Pressure</p>
           </div>
         </div>
       </footer>

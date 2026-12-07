@@ -21,7 +21,7 @@ export default async function ProfilePage() {
     { data: savedRaw },
   ] = await Promise.all([
     supabase.from('profiles').select('full_name, email, phone, whatsapp_number, avatar_url, role, verification_status, expert_registered').eq('id', user.id).single(),
-    supabase.from('leads').select('id, name, tier, ai_score, status, created_at, vip_pass_id, visit_date, project_name, properties(title)').eq('user_id', user.id).order('created_at', { ascending: false }).limit(10),
+    supabase.from('leads').select('id, name, status, created_at, vip_pass_id, visit_date, project_name, properties(title)').eq('user_id', user.id).order('created_at', { ascending: false }).limit(10),
     supabase.from('saved_properties').select('property_id, properties(*)').eq('user_id', user.id).order('created_at', { ascending: false }),
   ])
 
@@ -31,8 +31,6 @@ export default async function ProfilePage() {
   const enquiriesTyped = (enquiries || []).map(e => ({
     id: e.id as string,
     name: e.name as string,
-    tier: e.tier as string | null,
-    ai_score: e.ai_score as number,
     status: e.status as string,
     created_at: e.created_at as string,
     propertyTitle: Array.isArray(e.properties)

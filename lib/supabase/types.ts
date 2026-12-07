@@ -24,6 +24,10 @@ export type PropertyPillar = 'residential' | 'commercial' | 'institutional' | 'l
 export type ListingIntent = 'sale' | 'rent'
 
 export type Property = {
+  bestFor?: string[] | null
+  bestForTags?: string[] | null
+  bestForBadge?: string | null
+  bestForExplanation?: string | null
   orenzaa_verified?: boolean
   verified_at?: string | null
   base_carpet_rate?: number | null
@@ -47,6 +51,7 @@ export type Property = {
   photos: string[] | null
   floor_plan: string | null
   youtube_url: string | null
+  video_url?: string | null
   instagram_url?: string | null
   nearby?: Record<string, unknown> | null
   tags: string[] | null

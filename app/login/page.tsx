@@ -70,7 +70,7 @@ function LoginContent() {
         </div>
 
         <p className="text-center text-[#9CA3AF] text-xs mt-5">
-          By continuing, you agree to our Terms of Service & Privacy Policy
+          Read how we handle your information in our <a href="/privacy" className="underline">Privacy Policy</a>.
         </p>
       </div>
     </div>

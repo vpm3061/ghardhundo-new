@@ -6,6 +6,7 @@ import { createClient } from '@/lib/supabase/client'
 import AdminLeadAlerts from '@/components/AdminLeadAlerts'
 
 const MENU = [
+  { href: '/admin/social', icon: 'in', label: 'LinkedIn Posts' },
   { href: '/admin',             icon: '📊', label: 'Dashboard'   },
   { href: '/admin/leads',       icon: '👥', label: 'Leads'       },
   { href: '/admin/properties',  icon: '🏢', label: 'Properties'  },

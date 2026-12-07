@@ -4,7 +4,6 @@ import type { Metadata } from 'next'
 import { createClient as createSupabaseClient } from '@supabase/supabase-js'
 import Navbar from '@/components/Navbar'
 import MobileNav from '@/components/MobileNav'
-import PhoneModal from '@/components/PhoneModal'
 import LeadForm from '@/components/LeadForm'
 import EMICalculator from '@/components/EMICalculator'
 import PriceBreakdown from '@/components/PriceBreakdown'
@@ -21,6 +20,9 @@ import VisitBookingModal from './VisitBookingModal'
 import { isUUID } from '@/lib/is-uuid'
 import { SITE_URL, jsonLd } from '@/lib/seo'
 import { hideOwnerContact } from '@/lib/property-privacy'
+import { buyerProfile } from '@/lib/property-personas'
+import ProjectReraBadge from '@/components/ProjectReraBadge'
+import ProjectVideo from '@/components/ProjectVideo'
 
 function getInstagramEmbedUrl(value: string | null | undefined) {
   if (!value) return null
@@ -114,6 +116,7 @@ export default async function PropertyDetailPage({ params }: { params: Promise<{
 
   if (propertyError || !property) notFound()
   const p = hideOwnerContact(property as Property)
+  const buyer = buyerProfile(p)
   const offers = offersData || []
   const isSaved = !!savedRow
 
@@ -123,7 +126,7 @@ export default async function PropertyDetailPage({ params }: { params: Promise<{
     'New Launch':         { bg: 'rgba(251,146,60,0.08)', color: '#FB923C', border: 'rgba(251,146,60,0.25)' },
   }
 
-  const fmt = (n: number) => n >= 1e7 ? `₹${(n/1e7).toFixed(2)} Cr` : n >= 1e5 ? `₹${(n/1e5).toFixed(0)}L` : `₹${n}`
+  const fmt = (n: number) => n >= 1e7 ? `₹${(n/1e7).toFixed(2)} Cr` : n >= 1e5 ? `₹${(n/1e5).toLocaleString('en-IN', { maximumFractionDigits: 2 })}L` : `₹${n}`
   const isRental = p.listing_intent === 'rent' || p.property_category === 'rental'
   const priceStr = isRental
     ? p.monthly_rent ? `${fmt(p.monthly_rent)} / month` : 'Rent on request'
@@ -157,7 +160,6 @@ export default async function PropertyDetailPage({ params }: { params: Promise<{
 
   return (
     <>
-      {user && profile && !profile.phone && <PhoneModal userId={user.id} />}
       <ViewTracker propertyId={p.id} userId={user?.id ?? null} />
       <Navbar />
       <main className="max-w-7xl mx-auto px-4 sm:px-6 py-8 pb-28 md:pb-12">
@@ -187,11 +189,12 @@ export default async function PropertyDetailPage({ params }: { params: Promise<{
                     ⭐ Featured
                   </span>
                 )}
-                {p.rera_number && (
+                {p.orenzaa_verified && p.rera_number && (
                   <span className="text-xs px-3 py-1 rounded-full text-[#22C55E] bg-green-50 border border-green-100">
                     {p.orenzaa_verified ? '✓ Orenzaa Verified & RERA Tagged' : 'RERA Number Listed'}: {p.rera_number}
                   </span>
                 )}
+                <ProjectReraBadge property={p} />
               </div>
 
               <div className="flex items-start justify-between gap-4 mb-2">
@@ -261,6 +264,15 @@ export default async function PropertyDetailPage({ params }: { params: Promise<{
             )}
 
             {/* Description */}
+            {buyer.tags.length > 0 && (
+              <section className="my-6 rounded-2xl border border-amber-200 bg-amber-50 p-5" aria-labelledby="buyer-suitability">
+                <h2 id="buyer-suitability" className="text-lg font-semibold text-slate-900">Ideal Buyer &amp; Business Suitability</h2>
+                <ul className="mt-3 flex flex-wrap gap-2">
+                  {buyer.tags.map(tag => <li key={tag} className="max-w-full break-words rounded-full border border-amber-200 bg-white px-3 py-1.5 text-sm text-amber-900"><span aria-hidden="true">✓ </span>{tag}</li>)}
+                </ul>
+                {buyer.explanation && <p className="mt-3 text-sm leading-relaxed text-slate-700">{buyer.explanation}</p>}
+              </section>
+            )}
             {p.description && (
               <div className="mb-5">
                 <h2 className="font-heading text-lg font-700 mb-3 text-[#111827]">About this project</h2>
@@ -286,6 +298,7 @@ export default async function PropertyDetailPage({ params }: { params: Promise<{
             )}
 
             {/* YouTube embed */}
+            <ProjectVideo url={p.video_url} poster={p.photos?.[0]} />
             {p.youtube_url && (() => {
               const ytId = p.youtube_url.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([A-Za-z0-9_-]{11})/)?.[1]
               return ytId ? (
@@ -350,7 +363,7 @@ export default async function PropertyDetailPage({ params }: { params: Promise<{
           <div className="lg:col-span-1">
             <div className="sticky top-20">
               <div role="note" className="mb-3 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm leading-relaxed text-amber-950">⚠️ <strong>Buyer Safety Advisory:</strong> Conduct independent legal title and registry verification before paying any advance token money. Orenzaa does not collect property payments; pay the dealer or builder directly.</div>
-              <VisitBookingModal userId={user?.id ?? null} propertyId={p.id} propertyTitle={p.title} />
+              <h2 className="mb-3 text-xl font-bold">Requirement &amp; Site Visit</h2>
               <LeadForm userId={user?.id ?? null} propertyId={p.id} propertyTitle={p.title} />
               <div className="mt-4">
                 <BannerAd position="property_detail_side" />

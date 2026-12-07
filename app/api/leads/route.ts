@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { validateLead } from '@/lib/trust'
 import { calculateScore } from '@/lib/ai-scoring'
-import type { AIAnswers } from '@/lib/supabase/types'
+
 
 export async function POST(request: Request) {
   if (request.headers.get('origin') && request.headers.get('origin') !== new URL(request.url).origin) {
@@ -19,10 +19,10 @@ export async function POST(request: Request) {
   } catch (error) {
     return NextResponse.json({ error: error instanceof Error ? error.message : 'Invalid submission' }, { status: 400 })
   }
-  const fields = 'id, name, vip_pass_id, project_name, visit_date, property_id'
+  const fields = 'id, name, vip_pass_id, project_name, visit_date, property_id, purpose, timeline, loan_status, urgency_timeline, preferred_visit_date, budget'
   const { data: existing } = await supabase.from('leads').select(fields)
     .eq('user_id', user.id).eq('request_id', input.request_id).maybeSingle()
-  const respond = async (lead: { id: string; name: string; vip_pass_id: string | null; project_name: string | null; visit_date: string | null; property_id: string | null }) => {
+  const respond = async (lead: { id: string; name: string; vip_pass_id: string | null; project_name: string | null; visit_date: string | null; property_id: string | null; purpose: string | null; timeline: string | null; loan_status: string | null; urgency_timeline: string | null; preferred_visit_date: string | null; budget: string | null }) => {
     const { data: passRecord } = lead.vip_pass_id
       ? await supabase.from('vip_passes').select('buyer_phone_masked,base_price_amount,stamp_duty_amount,legal_fees_amount,purpose,urgency_timeline,micro_market').eq('pass_id', lead.vip_pass_id).maybeSingle()
       : { data: null }
@@ -31,6 +31,7 @@ export async function POST(request: Request) {
     const legalFees = passRecord?.legal_fees_amount == null ? null : Number(passRecord.legal_fees_amount)
     return NextResponse.json({
       leadId: lead.id,
+      summary: { Purpose: lead.purpose, 'Purchase timeline': lead.timeline, Funding: lead.loan_status, 'Preferred visit': [lead.urgency_timeline, lead.preferred_visit_date, '11:00 AM IST'].filter(Boolean).join(' · '), Budget: lead.budget || 'To be discussed', Property: lead.project_name || 'To be shortlisted' },
       pass: lead.vip_pass_id ? {
         id: lead.vip_pass_id, name: lead.name, project: lead.project_name, visitDate: lead.visit_date,
         microMarket: passRecord?.micro_market || 'As listed',
@@ -46,9 +47,9 @@ export async function POST(request: Request) {
   }
   if (existing) return respond(existing)
   const score = calculateScore({
-    budget: input.budget || '', city: input.city || '', timeline: input.timeline || '',
+    timeline: input.timeline || '', urgency_timeline: input.urgency_timeline || '',
     loan_status: input.loan_status || '', purpose: input.purpose || '',
-  } as AIAnswers)
+  })
   const { data, error } = await supabase.from('leads').insert({
     ...input, user_id: user.id, source_tag: 'Orenzaa-001', status: 'New',
     disclaimer_accepted_at: new Date().toISOString(),

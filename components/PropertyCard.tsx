@@ -5,6 +5,9 @@ import WhatsAppButton from './WhatsAppButton'
 import HeartButton from './HeartButton'
 import { createClient } from '@/lib/supabase/client'
 import type { Property } from '@/lib/supabase/types'
+import { propertySubtitle } from '@/lib/property-personas'
+import BuyerBadge from './BuyerBadge'
+import ProjectReraBadge from './ProjectReraBadge'
 
 const AMENITY_ICONS: Record<string, string> = {
   'Swimming Pool': '🏊',
@@ -31,18 +34,13 @@ function getPriceDisplay(property: Property): string {
     const price = Number(property.price_min)
     return price >= 10000000
       ? `₹${(price / 10000000).toFixed(2)} Cr`
-      : `₹${Math.round(price / 100000)}L`
+      : `₹${(price / 100000).toLocaleString('en-IN', { maximumFractionDigits: 2 })}L`
   }
   return 'Price on request'
 }
 
 function getSubtitle(property: Property): string {
-  const place = property.locality || property.city || ''
-  const pillar = property.property_pillar || (property.property_category === 'plot' ? 'land' : property.property_category === 'commercial' ? 'commercial' : 'residential')
-  if (pillar === 'land') return `${property.plot_area_sqyard || ''} ${property.land_area_unit || 'sq. yard'} · ${place}`
-  if (pillar === 'commercial' || pillar === 'institutional') return `${property.super_area || ''} sqft · ${place}`
-  const bhk = Array.isArray(property.bhk) ? property.bhk[0] : property.bhk
-  return `${bhk ? `${bhk} BHK` : property.property_subtype || 'Residential'} · ${place}`
+  return propertySubtitle(property)
 }
 
 export default function PropertyCard({ property, userId, savedIds }: { property: Property; userId?: string; savedIds?: Set<string> }) {
@@ -105,7 +103,7 @@ export default function PropertyCard({ property, userId, savedIds }: { property:
               ⭐ FEATURED
             </span>
           )}
-          {property.rera_number && (
+          {property.orenzaa_verified && property.rera_number && (
             <span className="text-[10px] font-700 px-2.5 py-1 rounded-full bg-white/90 text-[#22C55E] border border-green-100">
               {property.orenzaa_verified ? '✓ Orenzaa Verified & RERA Tagged' : 'RERA Number Listed'}
             </span>
@@ -133,6 +131,9 @@ export default function PropertyCard({ property, userId, savedIds }: { property:
           <span className="shrink-0">📍</span>
           <span className="truncate">{subtitle}</span>
         </p>
+
+        <BuyerBadge property={property} />
+        <div className="mt-2"><ProjectReraBadge property={property} /></div>
 
         {/* Status + amenities */}
         <div className="flex items-center justify-between mt-auto pt-3 mb-3">

@@ -1,3 +1,4 @@
+import { PURPOSES, TIMELINES, FUNDING, REQUIREMENT_BUDGETS, visitSlots } from './requirements'
 export type VipPass = {
   id: string
   name: string
@@ -40,35 +41,21 @@ export function validateLead(input: unknown, now = new Date()) {
   if (!requestId || !uuid.test(requestId)) throw new Error('Invalid request ID')
   if (propertyId && !uuid.test(propertyId)) throw new Error('Invalid property')
   if (referrerId && !uuid.test(referrerId)) throw new Error('Invalid referral')
-  const visitDate = text('visit_date')
-  if (visitDate) {
-    const timestamp = Date.parse(`${visitDate}T00:00:00Z`)
-    const today = Date.parse(`${indiaToday(now)}T00:00:00Z`)
-    if (!propertyId || !/^\d{4}-\d{2}-\d{2}$/.test(visitDate) || !Number.isFinite(timestamp)
-      || new Date(timestamp).toISOString().slice(0, 10) !== visitDate || timestamp < today
-      || timestamp > today + 90 * 86400000) throw new Error('Choose a visit date within the next 90 days')
-  }
-  if (data.disclaimer_accepted !== true) throw new Error('Please accept the buyer safety and independent legal checks notice')
-  const purpose = text('purpose')
-  if (!purpose || !['Self Use', 'Long-Term Investment ROI', 'Commercial Yield'].includes(purpose)) {
-    throw new Error('Choose the purpose of your property search')
-  }
-  const urgencyTimeline = text('urgency_timeline')
-  if (!urgencyTimeline || !['today_tomorrow', 'next_3_7_days', 'next_15_days'].includes(urgencyTimeline)) {
-    throw new Error('Choose your preferred visit timeline')
-  }
-  if (visitDate) {
-    const daysFromToday = Math.round((Date.parse(`${visitDate}T00:00:00Z`) - Date.parse(`${indiaToday(now)}T00:00:00Z`)) / 86400000)
-    if (urgencyTimeline === 'today_tomorrow' && daysFromToday > 1) throw new Error('Today / Tomorrow visits must be within the next 2 days')
-    if (urgencyTimeline === 'next_3_7_days' && (daysFromToday < 3 || daysFromToday > 7)) throw new Error('Choose a date from 3 to 7 days from now')
-    if (urgencyTimeline === 'next_15_days' && daysFromToday > 15) throw new Error('Choose a date within the next 15 days')
-  }
+  if (data.disclaimer_accepted !== true) throw new Error('Please accept the contact consent and buyer safety notice')
+  const purpose = text('purpose'), timeline = text('timeline'), funding = text('loan_status'), slot = text('urgency_timeline')
+  if (!PURPOSES.includes(purpose as typeof PURPOSES[number])) throw new Error('Choose one of the three purposes')
+  if (!TIMELINES.includes(timeline as typeof TIMELINES[number])) throw new Error('Choose a purchase timeline')
+  if (!FUNDING.includes(funding as typeof FUNDING[number])) throw new Error('Choose a funding option')
+  const chosen = visitSlots(now).find(s => s.label === slot)
+  if (!chosen || text('visit_date') !== chosen.date) throw new Error('Your visit options have changed. Go back and choose a current visit slot.')
+  const budget = text('budget')
+  if (budget && !REQUIREMENT_BUDGETS.includes(budget as typeof REQUIREMENT_BUDGETS[number])) throw new Error('Choose a budget option')
   return {
     name, phone, request_id: requestId, property_id: propertyId, referrer_id: referrerId,
-    visit_date: visitDate, whatsapp_consent: data.whatsapp_consent === true,
-    budget: text('budget'), bhk: text('bhk'), timeline: text('timeline'),
-    loan_status: text('loan_status'), purpose, urgency_timeline: urgencyTimeline, city: text('city'),
+    visit_date: propertyId ? chosen.date : null, preferred_visit_date: chosen.date, whatsapp_consent: false,
+    budget, bhk: null, timeline, loan_status: funding, purpose, urgency_timeline: slot, city: text('city'),
   }
+
 }
 
 export function passMessage(pass: VipPass) {

@@ -7,7 +7,7 @@ import WhatsAppButton from '@/components/WhatsAppButton'
 import Link from 'next/link'
 import type { Property } from '@/lib/supabase/types'
 
-type Enquiry = { id: string; propertyTitle: string | null; tier: string | null; ai_score: number; status: string; created_at: string }
+type Enquiry = { id: string; propertyTitle: string | null; status: string; created_at: string }
 
 interface Props {
   userId: string; email: string; fullName: string | null; phone: string | null
@@ -131,21 +131,12 @@ export default function ProfileClient({
               <a href="/properties" className="btn-accent text-sm px-5 py-2.5 inline-block">Browse Properties</a>
             </div>
           ) : enquiries.map(e => {
-            const tierColor = e.tier === 'HOT' ? '#EF4444' : e.tier === 'WARM' ? '#F59E0B' : '#3B82F6'
             return (
               <div key={e.id} className="glass p-4">
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     {e.propertyTitle && <div className="font-600 text-sm mb-0.5" style={{ color: '#111827' }}>{e.propertyTitle}</div>}
-                    <div className="flex items-center gap-2 mt-1">
-                      {e.tier && (
-                        <span className="text-[10px] font-700 px-2 py-0.5 rounded-full"
-                          style={{ background: `${tierColor}18`, color: tierColor, border: `1px solid ${tierColor}44` }}>
-                          {e.tier}
-                        </span>
-                      )}
-                      <span className="text-xs font-700" style={{ color: '#FB923C' }}>Score: {e.ai_score}</span>
-                    </div>
+
                     <div className="text-xs mt-1" style={{ color: '#9CA3AF' }}>{fmtDate(e.created_at)}</div>
                   </div>
                   <span className="text-xs px-2 py-1 rounded-full shrink-0"

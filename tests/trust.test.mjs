@@ -3,11 +3,14 @@ import { test } from 'node:test'
 import { indiaToday, validateLead, priceBreakdown, passMessage } from '../lib/trust.ts'
 
 const now = new Date('2026-10-20T20:00:00Z')
-const base = { name: 'Test Buyer', phone: '9876543210', request_id: 'efefefef-1234-4234-8234-123456789abc', property_id: 'aaaaaaaa-1234-4234-8234-123456789abc' }
+const base = { name: 'Test Buyer', phone: '9876543210', request_id: 'efefefef-1234-4234-8234-123456789abc', property_id: 'aaaaaaaa-1234-4234-8234-123456789abc', disclaimer_accepted: true, purpose: 'Commercial / Rental Income', timeline: 'Immediate (Within 1 Month)', loan_status: 'Self-Funded (No Loan)', urgency_timeline: 'This Sunday (11 AM)', visit_date: '2026-10-25' }
 
 test('visit date validation uses India calendar and rejects impossible and past dates', () => {
   assert.equal(indiaToday(now), '2026-10-21')
-  assert.equal(validateLead({ ...base, visit_date: '2026-10-21' }, now).phone, '+919876543210')
+  assert.equal(validateLead(base, now).phone, '+919876543210')
+  const general = validateLead({ ...base, property_id: null }, now)
+  assert.equal(general.visit_date, null)
+  assert.equal(general.preferred_visit_date, '2026-10-25')
   for (const visit_date of ['2026-10-20', '2026-02-30', '2027-12-01', 'not-a-date']) {
     assert.throws(() => validateLead({ ...base, visit_date }, now))
   }
@@ -27,6 +30,15 @@ test('an unknown charge prevents a misleading zero-charge total', () => {
 test('WhatsApp sharing includes persisted pass details without buyer phone number', () => {
   const message = passMessage({ id: 'ORZ-VIP-test', name: 'Buyer', project: 'Project', visitDate: '2026-10-21' })
   assert.ok(message.includes('ORZ-VIP-test'))
-  assert.ok(message.includes('Mapped under Orenzaa Partner Network'))
+  assert.ok(message.includes('Project: Project'))
+  assert.ok(message.includes('Buyer Safety Advisory'))
+  assert.ok(!message.includes('9876543210'))
   assert.ok(message.includes('confirm the visit time'))
+})
+
+test('VIP requests still require consent, purpose and an appropriate visit window', () => {
+  for (const patch of [{ disclaimer_accepted: false }, { purpose: '' }, { urgency_timeline: '' }]) {
+    assert.throws(() => validateLead({ ...base, ...patch }, now))
+  }
+  assert.throws(() => validateLead({ ...base, visit_date: '2026-10-25', urgency_timeline: 'today_tomorrow' }, now))
 })

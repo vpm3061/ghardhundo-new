@@ -5,7 +5,7 @@ export default function Footer() {
     <div className="mx-auto max-w-7xl">
       <p className="text-xs leading-relaxed sm:text-sm">Orenzaa is a technology-enabled Real Estate Aggregator &amp; Discovery Platform. Orenzaa is NOT a developer, property owner, or title guarantor. Orenzaa holds zero financial or legal liability for property disputes. All transactions must be verified independently.</p>
       <p className="mt-2 text-xs text-slate-300">Orenzaa does not collect property booking or token funds. Property payments go directly between the buyer and the dealer or builder.</p>
-      <p className="mt-2 text-[10px] text-slate-400">© {new Date().getFullYear()} Orenzaa · <Link href="/trust" className="underline">Trust &amp; Transparency</Link></p>
+      <p className="mt-2 text-[10px] text-slate-400">© {new Date().getFullYear()} Orenzaa · <Link href="/trust" className="underline">Trust &amp; Transparency</Link> · <Link href="/privacy" className="underline">Privacy Policy</Link></p>
     </div>
   </footer>
 }
