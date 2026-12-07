@@ -21,9 +21,9 @@ try {
   await page.goto(`${base}/ai`)
   await page.setViewportSize({width:375,height:812})
   const flow=page.locator('form').filter({has:page.getByRole('progressbar')})
-  for (const [i,choice] of ['Self-Use / Family','Immediate (Within 1 Month)','Self-Funded (No Loan)','This Sunday (11 AM)'].entries()) {
+  for (const [i,choice] of ['Self-Use / Family','Right Now / Immediate','Self-Funded (No Loan)','Tomorrow Morning'].entries()) {
     await page.getByRole('progressbar').waitFor()
-    assert.equal(await flow.locator('button[aria-pressed]').count(),3)
+    assert.equal(await flow.locator('button[aria-pressed]').count(),i===3?4:3)
     assert.equal(await page.getByRole('progressbar').getAttribute('aria-valuenow'),String(i+1))
     assert.equal(await flow.locator('input').count(),0)
     await flow.getByRole('button',{name:choice,exact:i<3}).click()
@@ -35,10 +35,10 @@ try {
   assert.doesNotMatch(await flow.innerText(),/COLD|WARM|HOT|Exploring|AI Property Match/)
   await flow.getByRole('button',{name:'Sign in & submit'}).click()
   await page.waitForURL('**/login?redirect=**')
-  const draft=await page.evaluate(()=>JSON.parse(sessionStorage.getItem('orenzaa-requirement:general')))
+  const draft=await page.evaluate(()=>JSON.parse(sessionStorage.getItem('orenzaa-requirement:v2:general')))
   assert.equal(draft.step,4); assert.equal(draft.form.purpose,'Self-Use / Family')
   await page.goto(`${base}/ai`)
   await page.getByRole('button',{name:'Sign in & submit'}).waitFor()
   assert.equal(await page.getByLabel('Full name').inputValue(),'QA Buyer')
-  console.log('PASS: builder + buyer + budget intersections, 3 choices per step, progress, mobile fit, no scores, sign-in draft recovery')
+  console.log('PASS: builder + buyer + budget intersections, 3/3/3/4 closed choices, progress, mobile fit, no scores, sign-in draft recovery')
 } finally {await browser.close()}

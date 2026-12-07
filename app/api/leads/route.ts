@@ -31,7 +31,7 @@ export async function POST(request: Request) {
     const legalFees = passRecord?.legal_fees_amount == null ? null : Number(passRecord.legal_fees_amount)
     return NextResponse.json({
       leadId: lead.id,
-      summary: { Purpose: lead.purpose, 'Purchase timeline': lead.timeline, Funding: lead.loan_status, 'Preferred visit': [lead.urgency_timeline, lead.preferred_visit_date, '11:00 AM IST'].filter(Boolean).join(' · '), Budget: lead.budget || 'To be discussed', Property: lead.project_name || 'To be shortlisted' },
+      summary: { Purpose: lead.purpose, 'Purchase timeline': lead.timeline, Funding: lead.loan_status, 'Preferred visit': [lead.urgency_timeline, lead.preferred_visit_date, 'IST · subject to confirmation'].filter(Boolean).join(' · '), Budget: lead.budget || 'To be discussed', Property: lead.project_name || 'To be shortlisted' },
       pass: lead.vip_pass_id ? {
         id: lead.vip_pass_id, name: lead.name, project: lead.project_name, visitDate: lead.visit_date,
         microMarket: passRecord?.micro_market || 'As listed',

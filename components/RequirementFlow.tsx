@@ -1,7 +1,6 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
 import { PURPOSES, TIMELINES, FUNDING, REQUIREMENT_BUDGETS, visitSlots } from '@/lib/requirements'
-import DigitalVipPass from './DigitalVipPass'
 import type { VipPass } from '@/lib/trust'
 
 export default function RequirementFlow({ userId, propertyId, propertyTitle, onSuccess }: { userId: string | null; propertyId?: string; propertyTitle?: string; onSuccess?: () => void }) {
@@ -10,7 +9,7 @@ export default function RequirementFlow({ userId, propertyId, propertyTitle, onS
   const [form, setForm] = useState({ purpose: '', timeline: '', loan_status: '', urgency_timeline: '', visit_date: '', name: '', phone: '', budget: '', disclaimer_accepted: false })
   const [result, setResult] = useState<{ pass: VipPass | null; summary: Record<string, string> } | null>(null)
   const requestId = useRef(''), title = useRef<HTMLHeadingElement>(null)
-  const storageKey = `orenzaa-requirement:${propertyId || 'general'}`
+  const storageKey = `orenzaa-requirement:v2:${propertyId || 'general'}`
   useEffect(() => {
     setSlots(visitSlots())
     try {
@@ -31,6 +30,10 @@ export default function RequirementFlow({ userId, propertyId, propertyTitle, onS
   }
   async function submit(e: React.FormEvent) {
     e.preventDefault(); setError('')
+    const currentSlots = visitSlots()
+    if (currentSlots.find(s => s.label === form.urgency_timeline)?.date !== form.visit_date) {
+      setSlots(currentSlots); setStep(3); setError('The date has changed. Please choose your preferred visit slot again.'); return
+    }
     if (!userId) {
       sessionStorage.setItem(storageKey, JSON.stringify({ form, step, savedAt: Date.now(), requestId: requestId.current }))
       window.location.href = `/login?redirect=${encodeURIComponent(window.location.pathname + window.location.search)}`
@@ -61,7 +64,7 @@ export default function RequirementFlow({ userId, propertyId, propertyTitle, onS
       <h3 className="mt-5 font-bold">Next Step</h3>
       <p className="mt-2 text-sm">{result.pass ? 'Your VIP Pass is ready. Orenzaa will confirm your requested visit with the property expert.' : 'Your requirement is saved. Orenzaa will shortlist suitable properties and coordinate your preferred visit slot.'} The slot is a request, not a confirmed appointment.</p>
     </section>
-    {result.pass && <DigitalVipPass pass={result.pass} />}
+    {result.pass && <a href="/visits" className="inline-block text-sm font-semibold text-orange-700 underline">View your VIP Pass &amp; visit status</a>}
   </div>
   const progress = (step + 1) / 5
   return <form onSubmit={submit} className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-7">
@@ -74,7 +77,7 @@ export default function RequirementFlow({ userId, propertyId, propertyTitle, onS
     </div>
     {error && <p role="alert" className="mb-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
     {step < 4 ? <div className="grid gap-3">{options.map(value => <button type="button" key={value} onClick={() => choose(value)} aria-pressed={form[keys[step]] === value} className="rounded-xl border border-slate-200 p-4 text-left font-medium hover:border-orange-400 hover:bg-orange-50 focus-visible:ring-2 focus-visible:ring-orange-500">
-      {value}{step === 3 && <span className="mt-1 block text-xs font-normal text-slate-500">{slots.find(s => s.label === value)?.date} · 11:00 AM IST · subject to confirmation</span>}
+      {value}{step === 3 && <span className="mt-1 block text-xs font-normal text-slate-500">{slots.find(s => s.label === value)?.date} · {slots.find(s => s.label === value)?.time} · subject to confirmation</span>}
     </button>)}</div> : <div className="space-y-4">
       <label className="block text-sm">Full name<input required minLength={2} maxLength={100} autoComplete="name" value={form.name} onChange={e => change('name', e.target.value)} className="input-dark mt-1" /></label>
       <label className="block text-sm">Phone / WhatsApp number<input required type="tel" autoComplete="tel" maxLength={25} value={form.phone} onChange={e => change('phone', e.target.value)} className="input-dark mt-1" /></label>
