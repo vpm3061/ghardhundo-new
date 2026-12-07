@@ -26,7 +26,7 @@ try {
     assert.equal(await flow.locator('button[aria-pressed]').count(),i===3?4:3)
     assert.equal(await page.getByRole('progressbar').getAttribute('aria-valuenow'),String(i+1))
     assert.equal(await flow.locator('input').count(),0)
-    await flow.getByRole('button',{name:choice,exact:i<3}).click()
+    await flow.getByRole('button',{name:i===3?/^Tomorrow Morning/:choice,exact:i<3}).click()
   }
   await flow.getByLabel('Full name').fill('QA Buyer')
   await flow.getByLabel('Phone / WhatsApp number').fill('9876543210')
