@@ -1,4 +1,5 @@
-﻿'use client'
+'use client'
+import { propertyPath } from '@/lib/property-sharing'
 import Link from 'next/link'
 import { useEffect, useRef } from 'react'
 import WhatsAppButton from './WhatsAppButton'
@@ -72,7 +73,7 @@ export default function PropertyCard({ property, userId, savedIds }: { property:
         : {}}
     >
       {/* Photo */}
-      <Link href={`/property/${property.id}`} className="block relative h-52 overflow-hidden bg-[#F5F5F4] shrink-0">
+      <Link href={propertyPath(property.id, property.title)} className="block relative h-52 overflow-hidden bg-[#F5F5F4] shrink-0">
         {photo ? (
           <img
             src={photo}
@@ -115,7 +116,7 @@ export default function PropertyCard({ property, userId, savedIds }: { property:
       <div className="p-4 flex flex-col flex-1 gap-0">
 
         {/* Title */}
-        <Link href={`/property/${property.id}`}>
+        <Link href={propertyPath(property.id, property.title)}>
           <h3 className="font-heading font-700 text-base leading-snug line-clamp-1 mb-1 text-[#111827] hover:text-[#FB923C] transition-colors">
             {property.title}
           </h3>
@@ -159,7 +160,7 @@ export default function PropertyCard({ property, userId, savedIds }: { property:
         {/* Action buttons */}
         <div className="flex gap-2">
           <Link
-            href={`/property/${property.id}`}
+            href={propertyPath(property.id, property.title)}
             className="flex-1 text-center py-2 rounded-xl text-xs font-700 transition-all bg-[#FB923C] hover:bg-[#F59E0B] text-white"
           >
             Site Visit
@@ -169,6 +170,7 @@ export default function PropertyCard({ property, userId, savedIds }: { property:
             price={price}
             location={location || property.city || ''}
             propertyId={property.id}
+            rera={property.rera_number}
             label="Share & Earn"
             className="flex-1 justify-center"
           />

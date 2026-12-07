@@ -7,6 +7,6 @@ export default function ProjectReraBadge({ property }: { property: Property }) {
   return <a href={url} target="_blank" rel="noopener noreferrer"
     className="inline-flex max-w-full break-all rounded-xl border border-green-200 bg-green-50 px-2.5 py-1 text-xs font-medium text-green-800"
     aria-label={`Check project RERA registration ${property.rera_number} on UP-RERA`}>
-    {ganpati ? '✓ UP-RERA Registered Project' : 'Project RERA'}: {property.rera_number}
+    {ganpati ? '✓ UP-RERA Registered Project' : 'RERA Registered · ID listed'}: {property.rera_number}
   </a>
 }

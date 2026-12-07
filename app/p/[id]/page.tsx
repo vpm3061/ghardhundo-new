@@ -1,4 +1,3 @@
-import { cookies } from 'next/headers'
 import { redirect, notFound } from 'next/navigation'
 import { isUUID } from '@/lib/is-uuid'
 
@@ -14,15 +13,5 @@ export default async function ShareLinkPage({
 
   const { ref } = await searchParams
 
-  if (ref) {
-    const cookieStore = await cookies()
-    cookieStore.set('orenzaa_ref', ref, {
-      maxAge: 60 * 60 * 24,
-      path: '/',
-      httpOnly: false,
-      sameSite: 'lax',
-    })
-  }
-
-  redirect(`/property/${id}`)
+  redirect(`/property/${id}${ref ? `?ref=${encodeURIComponent(ref)}` : ''}`)
 }

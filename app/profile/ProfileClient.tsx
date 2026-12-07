@@ -6,6 +6,7 @@ import HeartButton from '@/components/HeartButton'
 import WhatsAppButton from '@/components/WhatsAppButton'
 import Link from 'next/link'
 import type { Property } from '@/lib/supabase/types'
+import { buyerStatus } from '@/lib/buyer-status'
 
 type Enquiry = { id: string; propertyTitle: string | null; status: string; created_at: string }
 
@@ -141,9 +142,10 @@ export default function ProfileClient({
                   </div>
                   <span className="text-xs px-2 py-1 rounded-full shrink-0"
                     style={{ background: 'rgba(0,0,0,0.03)', color: STATUS_COLOR[e.status] || '#6B7280', border: '1px solid rgba(0,0,0,0.05)' }}>
-                    {e.status}
+                    {buyerStatus(e.status).label}
                   </span>
                 </div>
+                <p className="mt-3 text-xs text-slate-600">Next Step: {buyerStatus(e.status).next}</p>
               </div>
             )
           })}
@@ -185,6 +187,7 @@ export default function ProfileClient({
                   price={p.price_min ? fmtPrice(p.price_min) : 'Price on request'}
                   location={[p.locality || p.sector, p.city].filter(Boolean).join(', ')}
                   propertyId={p.id}
+                  rera={p.rera_number}
                 />
                 <HeartButton propertyId={p.id} userId={userId} initialSaved />
               </div>

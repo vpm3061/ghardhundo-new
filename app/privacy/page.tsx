@@ -5,6 +5,7 @@ import { pageMetadata } from '@/lib/seo'
 export const metadata = pageMetadata('Privacy Policy', 'How Orenzaa collects, uses and shares information, and how to contact us about your privacy.', '/privacy')
 
 const sections = [
+  ['Partner referrals and visit sharing', 'When you follow an Orenzaa partner link, we store a referral reference in cookies and browser storage for up to 90 days. The first valid referral remains linked to later enquiries and visit passes during that period; signing in can preserve that attribution on your account. It is not shown in public pass verification. WhatsApp share buttons open a prefilled message that you choose whether to send; this flow does not use WhatsApp Cloud API automation. Pass verification exposes only the pass ID, project name and buyer-facing status, not your name or phone number.'],
   ['Information you provide', 'We collect information you submit when you sign in, complete a profile, list a property, request assistance, book a site visit or contact us. This can include your name, email, phone number, account role, city, property preferences, budget, visit details, messages, listing details, photographs and documents you choose to upload. Google sign-in provides account identification and profile information permitted by your authorization.'],
   ['How we use information', 'We use this information to operate your account, display listings, match property preferences, respond to enquiries, coordinate requested visits, generate visit passes, manage platform services and payments, and prevent misuse. Optional visit-related WhatsApp updates depend on your selected consent. You can request that optional communications stop at any time.'],
   ['Public listings and enquiries', 'Published property descriptions, images, location details and other listing information are visible to visitors and may appear in search engines or property promotions. Only upload content you are entitled to publish. Buyer enquiries and buyer contact details are not public listings. Orenzaa staff and authorized service participants may access information needed to handle your request, visit or transaction. We do not sell buyer contact details to third-party brokers.'],
@@ -24,7 +25,7 @@ export default function PrivacyPage() {
     <main className="mx-auto max-w-3xl px-5 py-12 pb-28">
       <p className="mb-3 text-sm font-semibold text-orange-600">ORENZAA</p>
       <h1 className="text-3xl font-bold text-slate-900 sm:text-4xl">Privacy Policy</h1>
-      <p className="mt-3 text-sm text-slate-500">Last updated: 17 November 2026</p>
+      <p className="mt-3 text-sm text-slate-500">Last updated: 8 December 2026</p>
       <p className="mt-6 leading-relaxed text-slate-600">This policy describes how Orenzaa, the property discovery platform at orenzaa.com, handles personal information when you use our website and related services.</p>
       <section className="my-6 rounded-2xl border border-orange-200 bg-orange-50 p-6">
         <h2 className="text-lg font-bold text-slate-900">Contact Orenzaa about privacy</h2>

@@ -4,7 +4,6 @@ import type { Metadata } from 'next'
 import { createClient as createSupabaseClient } from '@supabase/supabase-js'
 import Navbar from '@/components/Navbar'
 import MobileNav from '@/components/MobileNav'
-import LeadForm from '@/components/LeadForm'
 import EMICalculator from '@/components/EMICalculator'
 import PriceBreakdown from '@/components/PriceBreakdown'
 import NearbyInfo from '@/components/NearbyInfo'
@@ -23,6 +22,7 @@ import { hideOwnerContact } from '@/lib/property-privacy'
 import { buyerProfile } from '@/lib/property-personas'
 import ProjectReraBadge from '@/components/ProjectReraBadge'
 import ProjectVideo from '@/components/ProjectVideo'
+import { propertyPath } from '@/lib/property-sharing'
 
 function getInstagramEmbedUrl(value: string | null | undefined) {
   if (!value) return null
@@ -79,11 +79,11 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   return {
     title,
     description,
-    alternates: { canonical: `${SITE_URL}/property/${property.id}` },
+    alternates: { canonical: `${SITE_URL}${propertyPath(property.id, property.title)}` },
     openGraph: {
       title,
       description,
-      url: `${SITE_URL}/property/${property.id}`,
+      url: `${SITE_URL}${propertyPath(property.id, property.title)}`,
       images: property.photos?.[0]
         ? [{ url: property.photos[0], alt: property.title }]
         : ['/og-image.jpg'],
@@ -136,13 +136,15 @@ export default async function PropertyDetailPage({ params }: { params: Promise<{
   const sc = p.status ? statusConfig[p.status] : null
   const allTags = generatePropertyTags(p)
   const propertyDetails: [string, string][] = [
-    p.super_area ? ['Built-up area', `${Number(p.super_area).toLocaleString('en-IN')} sq. ft.`] : null,
-    p.carpet_area ? ['Carpet area', `${Number(p.carpet_area).toLocaleString('en-IN')} sq. ft.`] : null,
+    ['Builder / Developer', p.builder || 'To be confirmed at site'],
+    ['RERA ID', p.rera_number || 'Not provided'],
+    ['Super / built-up area', p.super_area ? `${Number(p.super_area).toLocaleString('en-IN')} sq. ft.` : 'To be confirmed at site'],
+    ['Carpet area', p.carpet_area ? `${Number(p.carpet_area).toLocaleString('en-IN')} sq. ft.` : 'To be confirmed at site'],
     p.floor_number != null ? ['Floor', `${p.floor_number}${p.total_floors ? ` of ${p.total_floors}` : ''}`] : null,
     p.floor_number == null && p.total_floors != null ? ['Total floors', `${p.total_floors}`] : null,
     p.furnished ? ['Furnishing', p.furnished] : null,
     p.age_years != null ? ['Property age', `${p.age_years} years`] : null,
-    p.possession_date ? ['Possession', p.possession_date] : null,
+    ['Possession timeline', p.possession_date || 'To be confirmed at site'],
     p.plot_area_sqyard ? ['Plot area', `${Number(p.plot_area_sqyard).toLocaleString('en-IN')} ${p.land_area_unit || 'sq. yard'}`] : null,
     p.facing ? ['Facing', p.facing] : null,
     p.parking ? ['Parking', 'Available'] : null,
@@ -189,36 +191,38 @@ export default async function PropertyDetailPage({ params }: { params: Promise<{
                     ⭐ Featured
                   </span>
                 )}
-                {p.orenzaa_verified && p.rera_number && (
+                {p.orenzaa_verified && p.media_review_status === 'approved' && (
                   <span className="text-xs px-3 py-1 rounded-full text-[#22C55E] bg-green-50 border border-green-100">
-                    {p.orenzaa_verified ? '✓ Orenzaa Verified & RERA Tagged' : 'RERA Number Listed'}: {p.rera_number}
+                    ✓ Orenzaa Verified · Media &amp; listing reviewed
                   </span>
                 )}
                 <ProjectReraBadge property={p} />
               </div>
 
-              <div className="flex items-start justify-between gap-4 mb-2">
+              <div className="flex flex-col sm:flex-row items-start justify-between gap-4 mb-2">
                 <h1 className="font-heading text-3xl font-800 text-[#111827]">{p.title}</h1>
                 <div className="flex items-center gap-2 shrink-0 mt-1">
                   <HeartButton propertyId={p.id} userId={user?.id} initialSaved={isSaved} />
                   <WhatsAppButton
                   propertyTitle={p.title}
                   price={priceStr}
-                  location={[p.sector, p.city].filter(Boolean).join(', ') || ''}
+                  location={[p.locality, p.sector, p.city].filter(Boolean).join(', ') || ''}
                   propertyId={p.id}
+                  rera={p.rera_number}
                 />
                 </div>
               </div>
               <p className="text-[#6B7280] text-sm">
                 {[p.builder, p.sector, p.city].filter(Boolean).join(' · ')}
               </p>
+              <p className="mt-2 text-xs text-slate-500">RERA registration is a regulatory record. Orenzaa Verified means media and listing review; it is not a title or investment guarantee.</p>
             </div>
 
             {/* Price & Config */}
             <div className="bg-white border border-[#E5E7EB] rounded-2xl p-5 mb-5">
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-5">
                 <div>
-                  <div className="text-[#9CA3AF] text-xs mb-1 uppercase tracking-wider">{isRental ? 'Monthly rent' : 'Price'}</div>
+                  <div className="text-[#9CA3AF] text-xs mb-1 uppercase tracking-wider">{isRental ? 'Monthly rent' : 'Starting base price'}</div>
                   <div className="font-heading text-xl font-800 text-[#FB923C]">{priceStr}</div>
                 </div>
                 {p.property_subtype && (
@@ -363,8 +367,8 @@ export default async function PropertyDetailPage({ params }: { params: Promise<{
           <div className="lg:col-span-1">
             <div className="sticky top-20">
               <div role="note" className="mb-3 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm leading-relaxed text-amber-950">⚠️ <strong>Buyer Safety Advisory:</strong> Conduct independent legal title and registry verification before paying any advance token money. Orenzaa does not collect property payments; pay the dealer or builder directly.</div>
-              <h2 className="mb-3 text-xl font-bold">Requirement &amp; Site Visit</h2>
-              <LeadForm userId={user?.id ?? null} propertyId={p.id} propertyTitle={p.title} />
+              <VisitBookingModal userId={user?.id ?? null} propertyId={p.id} propertyTitle={p.title} />
+              <p className="text-sm text-slate-600">Choose your preferences in five quick steps. Your digital pass is generated instantly; the expert will confirm your slot.</p>
               <div className="mt-4">
                 <BannerAd position="property_detail_side" />
               </div>

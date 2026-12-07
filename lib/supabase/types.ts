@@ -6,6 +6,7 @@
   avatar_url: string | null
   role: 'buyer' | 'dealer' | 'builder' | 'expert' | 'owner' | 'admin'
   is_partner: boolean
+  partner_id?: string | null
   expert_registered: boolean
   registration_paid_at: string | null
   profile_complete: boolean

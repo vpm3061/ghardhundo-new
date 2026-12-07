@@ -4,6 +4,7 @@ import './globals.css'
 import ServiceWorkerRegister from '@/components/ServiceWorkerRegister'
 import { Toaster } from 'react-hot-toast'
 import Footer from '@/components/Footer'
+import ReferralCapture from '@/components/ReferralCapture'
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -65,6 +66,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className="min-h-dvh bg-[#FAFAF9] text-[#111827] antialiased">
         <ServiceWorkerRegister />
+        <ReferralCapture />
         {children}
         <Footer />
         <Toaster

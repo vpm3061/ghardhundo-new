@@ -2,6 +2,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { PURPOSES, TIMELINES, FUNDING, REQUIREMENT_BUDGETS, visitSlots } from '@/lib/requirements'
 import type { VipPass } from '@/lib/trust'
+import DigitalVipPass from './DigitalVipPass'
+import { captureAttribution } from '@/lib/referral-client'
 
 export default function RequirementFlow({ userId, propertyId, propertyTitle, onSuccess }: { userId: string | null; propertyId?: string; propertyTitle?: string; onSuccess?: () => void }) {
   const [step, setStep] = useState(0), [busy, setBusy] = useState(false), [error, setError] = useState('')
@@ -42,8 +44,8 @@ export default function RequirementFlow({ userId, propertyId, propertyTitle, onS
     setBusy(true)
     try {
       requestId.current ||= crypto.randomUUID()
-      const referral = document.cookie.match(/(?:^|;\s*)orenzaa_ref=([^;]+)/)?.[1]
-      const response = await fetch('/api/leads', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...form, property_id: propertyId || null, request_id: requestId.current, referrer_id: referral ? decodeURIComponent(referral) : null, whatsapp_consent: false }) })
+      await captureAttribution()
+      const response = await fetch('/api/leads', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...form, property_id: propertyId || null, request_id: requestId.current, whatsapp_consent: false }) })
       const body = await response.json()
       if (!response.ok) {
         if (response.status === 401) {
@@ -64,7 +66,7 @@ export default function RequirementFlow({ userId, propertyId, propertyTitle, onS
       <h3 className="mt-5 font-bold">Next Step</h3>
       <p className="mt-2 text-sm">{result.pass ? 'Your VIP Pass is ready. Orenzaa will confirm your requested visit with the property expert.' : 'Your requirement is saved. Orenzaa will shortlist suitable properties and coordinate your preferred visit slot.'} The slot is a request, not a confirmed appointment.</p>
     </section>
-    {result.pass && <a href="/visits" className="inline-block text-sm font-semibold text-orange-700 underline">View your VIP Pass &amp; visit status</a>}
+    {result.pass && <DigitalVipPass pass={result.pass} />}
   </div>
   const progress = (step + 1) / 5
   return <form onSubmit={submit} className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-7">

@@ -16,7 +16,7 @@ export default async function ExpertPage() {
   if (!user) redirect('/login?redirect=/expert')
 
   const { data: gateProfile, error: gateError } = await supabase.from('profiles')
-    .select('expert_registered, is_partner').eq('id', user.id).single()
+    .select('expert_registered, is_partner, partner_id').eq('id', user.id).single()
 
   if (gateError) {
     console.error('[expert] gate profile fetch failed', gateError)
@@ -91,6 +91,7 @@ export default async function ExpertPage() {
             {profile?.full_name || 'Property Expert'}
           </h1>
           <p className="text-sm" style={{ color: '#6B7280' }}>{profile?.email}</p>
+          {gateProfile?.is_partner && gateProfile.partner_id && <p className="mt-3 rounded-xl bg-orange-50 p-3 text-sm text-orange-800">Partner ID: <strong>{gateProfile.partner_id}</strong> · Property WhatsApp shares automatically include your referral link.</p>}
         </div>
 
         <ExpertClient

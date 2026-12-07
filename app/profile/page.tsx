@@ -3,7 +3,7 @@ import { redirect } from 'next/navigation'
 import Navbar from '@/components/Navbar'
 import MobileNav from '@/components/MobileNav'
 import ProfileClient from './ProfileClient'
-import DigitalVipPass from '@/components/DigitalVipPass'
+import Link from 'next/link'
 import type { Metadata } from 'next'
 import type { Property } from '@/lib/supabase/types'
 import { hideOwnerContact } from '@/lib/property-privacy'
@@ -47,9 +47,7 @@ export default async function ProfilePage() {
     <>
       <Navbar />
       <main className="max-w-lg mx-auto px-4 sm:px-6 py-8 pb-28 md:pb-12">
-        {(enquiries || []).filter(lead => lead.vip_pass_id).map(lead => <div key={lead.id} className="mb-6">
-          <DigitalVipPass pass={{ id: lead.vip_pass_id, name: lead.name, project: lead.project_name, visitDate: lead.visit_date }} />
-        </div>)}
+        <Link href="/visits" className="mb-6 block rounded-2xl border border-orange-200 bg-orange-50 p-5"><h1 className="font-bold text-xl">Digital VIP Visit Passes</h1><p className="mt-2 text-sm">View your passes, visit status, PDF downloads and WhatsApp sharing →</p></Link>
         <ProfileClient
           userId={user.id}
           email={user.email || ''}
