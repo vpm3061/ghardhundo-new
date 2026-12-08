@@ -99,15 +99,15 @@ export default function PropertyEditClient({ property }: { property: Property })
   const photosUnchanged = form.photos.length === originalPhotos.length && form.photos.every((photo, index) => photo === originalPhotos[index])
 
   const validate = (): string | null => {
-    if (!form.title.trim()) return 'Title required hai'
-    if (!form.city) return 'City select karo'
-    if (!form.locality.trim()) return 'Locality / area required hai'
-    if (usesMonthlyRent ? !form.monthly_rent : !form.price_min) return 'Price required hai'
-    if (!usesMonthlyRent && (!form.stamp_duty_estimate || !form.legal_fees_estimate)) return 'Stamp duty and legal fee estimates required hain (enter 0 if none)'
+    if (!form.title.trim()) return 'Please enter a property title.'
+    if (!form.city) return 'Please select a city.'
+    if (!form.locality.trim()) return 'Please enter the locality or area.'
+    if (usesMonthlyRent ? !form.monthly_rent : !form.price_min) return 'Please enter a price.'
+    if (!usesMonthlyRent && (!form.stamp_duty_estimate || !form.legal_fees_estimate)) return 'Please enter stamp duty and legal fee estimates (enter 0 if none).'
     if (form.photos.length < 2) return 'At least 2 original property photos are required'
     if (form.photos.length > 4 && !photosUnchanged) return 'A changed photo set must contain 2 to 4 photos'
-    if (!form.property_subtype) return 'Property subtype select karo'
-    if (!form.owner_contact.trim()) return 'Contact number required hai'
+    if (!form.property_subtype) return 'Please select a property subtype.'
+    if (!form.owner_contact.trim()) return 'Please enter a contact number.'
     return null
   }
 

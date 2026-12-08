@@ -62,7 +62,7 @@ export default function RazorpayButton({ amount, plan, role, label, free, classN
     try {
       const loaded = await loadRazorpay()
       if (!loaded) {
-        toast.error('Payment system load nahi hua. Internet check karo.')
+        toast.error('The payment service could not load. Please check your internet connection.')
         return
       }
 
@@ -74,7 +74,7 @@ export default function RazorpayButton({ amount, plan, role, label, free, classN
 
       if (!res.ok) {
         const err = await res.json().catch(() => ({ error: `Server error (${res.status})` }))
-        toast.error(err.error || `Order create nahi hua (status ${res.status})`)
+        toast.error(err.error || `Could not create the payment order (status ${res.status}).`)
         console.error('RazorpayButton: create-order failed', res.status, err)
         return
       }
@@ -120,7 +120,7 @@ export default function RazorpayButton({ amount, plan, role, label, free, classN
                 }, 1500)
               }
             } else {
-              toast.error(result.error || 'Payment verify nahi hua. Support se contact karo.')
+              toast.error(result.error || 'Payment could not be verified. Please contact support.')
               console.error('RazorpayButton: verify-payment failed', result)
             }
           } catch {
@@ -139,7 +139,7 @@ export default function RazorpayButton({ amount, plan, role, label, free, classN
 
     } catch (e) {
       const detail = e instanceof Error ? e.message : String(e)
-      toast.error(`Kuch problem hua: ${detail}`)
+      toast.error(`Something went wrong: ${detail}`)
       console.error(e)
     } finally {
       setLoading(false)

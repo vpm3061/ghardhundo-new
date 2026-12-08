@@ -17,7 +17,7 @@ export default function AdvertiseForm() {
   const submit = async (e: React.FormEvent) => {
     e.preventDefault()
     setMsg('')
-    if (!form.name.trim() || !form.phone.trim()) { setMsg('Name aur phone number zaroori hai'); return }
+    if (!form.name.trim() || !form.phone.trim()) { setMsg('Please enter your name and phone number.'); return }
     setSaving(true)
     const supabase = createClient()
     const { error } = await supabase.from('advertise_enquiries').insert({

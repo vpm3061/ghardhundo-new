@@ -22,7 +22,7 @@ export default function AdminBannersClient({ banners: initial }: { banners: Bann
 
   const create = async () => {
     setMsg('')
-    if (!form.title.trim() || form.image_url.length === 0) { setMsg('Title aur image dono required hai'); return }
+    if (!form.title.trim() || form.image_url.length === 0) { setMsg('Please add a title and an image.'); return }
     setSaving(true)
     const supabase = createClient()
     const { data, error } = await supabase.from('banners').insert({

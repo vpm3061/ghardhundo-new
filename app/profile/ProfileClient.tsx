@@ -56,7 +56,7 @@ export default function ProfileClient({
 
   const saveEdit = (e: React.FormEvent) => {
     e.preventDefault()
-    if (!editForm.full_name.trim() || !editForm.phone.trim()) { setEditMsg('Name aur phone required hai'); return }
+    if (!editForm.full_name.trim() || !editForm.phone.trim()) { setEditMsg('Please enter your name and phone number.'); return }
     start(async () => {
       const { error } = await createClient().from('profiles').update({
         full_name: editForm.full_name.trim(),

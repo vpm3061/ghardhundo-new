@@ -15,7 +15,7 @@ export default function AdminCplClient({ deals: initial }: { deals: CplDeal[] })
 
   const create = async () => {
     setMsg('')
-    if (!form.builder_name.trim() || !form.cost_per_lead) { setMsg('Builder name aur cost/lead required hai'); return }
+    if (!form.builder_name.trim() || !form.cost_per_lead) { setMsg('Please enter the builder name and cost per lead.'); return }
     setSaving(true)
     const supabase = createClient()
     const { data, error } = await supabase.from('cpl_deals').insert({

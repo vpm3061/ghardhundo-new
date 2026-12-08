@@ -85,18 +85,18 @@ export default function ListPropertyWizard({ userId, initialRole, expertRegister
   const validateForm = (): string | null => {
     if (!pillar) return 'Choose a property pillar'
     if (!form.property_subtype) return 'Choose a property type'
-    if (!form.title.trim()) return 'Title required hai'
-    if (!form.city) return 'City select karo'
-    if (!form.locality.trim()) return 'Locality / area required hai'
-    if (usesMonthlyRent ? !form.monthly_rent : !form.price_min) return 'Price required hai'
+    if (!form.title.trim()) return 'Please enter a property title.'
+    if (!form.city) return 'Please select a city.'
+    if (!form.locality.trim()) return 'Please enter the locality or area.'
+    if (usesMonthlyRent ? !form.monthly_rent : !form.price_min) return 'Please enter a price.'
     if (usesMonthlyRent && pillar === 'land') return 'Land and plot listings are sale-only'
     if (!usesMonthlyRent && Number(form.price_min) < 5000000) return 'Sale listings must start at ₹50 Lakhs'
     if (usesMonthlyRent && Number(form.monthly_rent) < 50000) return 'Luxury and high-value leases must be at least ₹50,000 per month'
-    if (!usesMonthlyRent && (!form.stamp_duty_estimate || !form.legal_fees_estimate)) return 'Stamp duty and legal fee estimates required hain (enter 0 if none)'
-    if (form.photos.length < 2 || form.photos.length > 4) return '2 se 4 original property photos upload karo'
-    if (!form.owner_contact.trim()) return 'Contact number required hai'
+    if (!usesMonthlyRent && (!form.stamp_duty_estimate || !form.legal_fees_estimate)) return 'Please enter stamp duty and legal fee estimates (enter 0 if none).'
+    if (form.photos.length < 2 || form.photos.length > 4) return 'Please upload 2 to 4 original property photos.'
+    if (!form.owner_contact.trim()) return 'Please enter a contact number.'
     if (persona === 'builder' && (pillar === 'residential' || pillar === 'land') && !form.rera_number.trim()) {
-      return 'RERA number mandatory hai (Builder)'
+      return 'A RERA number is required for builder listings.'
     }
     return null
   }
@@ -182,7 +182,7 @@ export default function ListPropertyWizard({ userId, initialRole, expertRegister
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!regForm.full_name.trim() || !regForm.phone.trim() || !regForm.city.trim()) {
-      toast.error('Naam, phone aur city zaroori hain!')
+      toast.error('Please enter your name, phone number and city.')
       return
     }
     setRegSaving(true)
@@ -314,7 +314,7 @@ export default function ListPropertyWizard({ userId, initialRole, expertRegister
               <div className="text-center mb-6">
                 <div className="text-5xl mb-3">✅</div>
                 <h1 className="text-2xl font-bold text-[#111827]">{PAYMENTS_ENABLED ? 'Payment Successful!' : 'Register for Free'}</h1>
-                <p className="text-[#6B7280] mt-1">Ab apni details bharo — almost done!</p>
+                <p className="text-[#6B7280] mt-1">Add your details to complete registration.</p>
               </div>
 
               <form onSubmit={handleRegister} className="bg-white border border-[#E5E7EB] rounded-2xl p-6 space-y-4">
@@ -328,7 +328,7 @@ export default function ListPropertyWizard({ userId, initialRole, expertRegister
                   <label className="text-sm font-medium text-[#374151] block mb-1">Full Name *</label>
                   <input type="text" value={regForm.full_name}
                     onChange={e => setRegForm(f => ({ ...f, full_name: e.target.value }))}
-                    placeholder="Aapka poora naam" suppressHydrationWarning
+                    placeholder="Your full name" suppressHydrationWarning
                     className="w-full border border-[#E5E7EB] rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-[#FB923C]" />
                 </div>
 
@@ -344,9 +344,9 @@ export default function ListPropertyWizard({ userId, initialRole, expertRegister
                   <label className="text-sm font-medium text-[#374151] block mb-1">WhatsApp Number</label>
                   <input type="tel" value={regForm.whatsapp_number}
                     onChange={e => setRegForm(f => ({ ...f, whatsapp_number: e.target.value }))}
-                    placeholder="Same as phone? Khali rakho" suppressHydrationWarning
+                    placeholder="Leave blank if the same as your phone number" suppressHydrationWarning
                     className="w-full border border-[#E5E7EB] rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-[#FB923C]" />
-                  <p className="text-xs text-[#9CA3AF] mt-1">Leads ke alerts yahan aayenge</p>
+                  <p className="text-xs text-[#9CA3AF] mt-1">Lead alerts will be sent to this number.</p>
                 </div>
 
                 <div>

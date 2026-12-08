@@ -1,6 +1,6 @@
 export const PARTNER_CITIES = ['Lucknow', 'Ayodhya', 'Gonda', 'Gorakhpur', 'Delhi-NCR', 'Others'] as const
 export const PARTNER_BACKGROUNDS = ['CA / Finance / Banker', 'Business / Trader', 'Insurance / Advisor', 'Creator / Community / Other'] as const
-export const PAYOUT_POLICY = 'Payout Rule: Property sale close hone aur Orenzaa ko Builder/Property Expert se platform share receive hone ke baad aapka payout settle kiya jaayega (applicable TDS rules apply).'
+export const PAYOUT_POLICY = 'Payout Policy: Your payout will be settled after the property sale is completed and Orenzaa receives its platform share from the builder or property expert. Applicable TDS rules apply.'
 export const PARTNER_TERMS = 'I will share only verified Orenzaa listings, make no false RERA/pricing promises or unauthorized site-visit commitments, and acknowledge that payout is settled only after property sale closure and Orenzaa receives its platform share, subject to Admin-confirmed amounts, verified payout KYC and applicable TDS rules.'
 export const PARTNER_STAGES = ['Lead Captured', 'Visit Scheduled', 'Visited', 'Deal Closed', 'Payout Pending', 'Paid'] as const
 export type PartnerKyc = {status:'submitted'|'verified';panMasked:string;bankMasked:string|null;upiMasked:string|null;submittedAt:string}

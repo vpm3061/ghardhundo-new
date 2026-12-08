@@ -33,7 +33,7 @@ function OnboardingForm() {
     e.preventDefault()
     if (!user) return
     if (!form.full_name || !form.phone) {
-      toast.error('Name aur phone number zaroori hai!')
+      toast.error('Please enter your name and phone number.')
       return
     }
     setLoading(true)
@@ -55,14 +55,14 @@ function OnboardingForm() {
         <div className="text-center mb-8">
           <div className="text-5xl mb-4">👋</div>
           <h1 className="text-2xl font-bold text-[#111827]">Welcome to Orenzaa!</h1>
-          <p className="text-[#6B7280] mt-2">Pehle apni details bharo — sirf 30 seconds!</p>
+          <p className="text-[#6B7280] mt-2">Complete your details to get started.</p>
         </div>
         <form onSubmit={handleSubmit} className="bg-white border border-[#E5E7EB] rounded-2xl p-6 space-y-4">
           <div>
             <label className="text-sm font-medium text-[#374151] block mb-1">Full Name *</label>
             <input type="text" value={form.full_name}
               onChange={e => setForm(f => ({ ...f, full_name: e.target.value }))}
-              placeholder="Aapka naam" suppressHydrationWarning
+              placeholder="Your full name" suppressHydrationWarning
               className="w-full border border-[#E5E7EB] rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-[#FB923C]" />
           </div>
           <div>
@@ -76,9 +76,9 @@ function OnboardingForm() {
             <label className="text-sm font-medium text-[#374151] block mb-1">WhatsApp Number</label>
             <input type="tel" value={form.whatsapp_number}
               onChange={e => setForm(f => ({ ...f, whatsapp_number: e.target.value }))}
-              placeholder="Same as phone? Tab empty rakho" suppressHydrationWarning
+              placeholder="Leave blank if the same as your phone number" suppressHydrationWarning
               className="w-full border border-[#E5E7EB] rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-[#FB923C]" />
-            <p className="text-xs text-[#9CA3AF] mt-1">Khali rakho agar same hai phone se</p>
+            <p className="text-xs text-[#9CA3AF] mt-1">Leave blank to use your phone number.</p>
           </div>
           <button type="submit" disabled={loading} suppressHydrationWarning
             className="w-full py-3 bg-[#FB923C] hover:bg-[#F59E0B] text-white font-bold rounded-xl disabled:opacity-50">
