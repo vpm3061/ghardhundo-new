@@ -22,7 +22,7 @@ export default async function ExpertPage() {
     console.error('[expert] gate profile fetch failed', gateError)
   }
 
-  const isRegisteredExpert = gateProfile?.expert_registered === true || gateProfile?.is_partner === true
+  const isRegisteredExpert = gateProfile?.expert_registered === true
 
   if (!gateError && !isRegisteredExpert) {
     redirect('/list-property')

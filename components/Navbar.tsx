@@ -7,6 +7,7 @@ import { useState, useEffect } from 'react'
 const NAV_LINKS: { href: string; label: string; highlight?: boolean; accent?: boolean }[] = [
   { href: '/', label: 'Home' },
   { href: '/properties', label: 'Properties' },
+  { href: '/partner', label: 'Partners' },
   { href: '/advertise', label: '📢 Advertise', accent: true },
   { href: '/list-property', label: 'List Property', highlight: true },
 ]
@@ -16,14 +17,14 @@ export default function Navbar() {
   const router = useRouter()
   const [menuOpen, setMenuOpen] = useState(false)
   const [user, setUser] = useState<{ id: string; email?: string } | null>(null)
-  const [profile, setProfile] = useState<{ role: string; expert_registered: boolean; avatar_url: string | null; full_name: string | null } | null>(null)
+  const [profile, setProfile] = useState<{ role: string; expert_registered: boolean; is_partner:boolean; avatar_url: string | null; full_name: string | null } | null>(null)
 
   useEffect(() => {
     const supabase = createClient()
     supabase.auth.getUser().then(({ data: { user } }) => {
       if (!user) return
       setUser(user)
-      supabase.from('profiles').select('role, expert_registered, avatar_url, full_name')
+      supabase.from('profiles').select('role, expert_registered, is_partner, avatar_url, full_name')
         .eq('id', user.id).single()
         .then(({ data }) => setProfile(data))
     })
@@ -38,8 +39,8 @@ export default function Navbar() {
 
   const isAdmin = user?.email === 'tellitorg1@gmail.com'
   const isExpert = profile?.expert_registered === true
-  const dashboardHref = isAdmin ? '/admin' : isExpert ? '/expert' : '/profile'
-  const dashboardLabel = isAdmin ? 'Admin' : isExpert ? 'My Dashboard' : 'Profile'
+  const dashboardHref = isAdmin ? '/admin' : isExpert ? '/expert' : profile?.is_partner ? '/partner' : '/profile'
+  const dashboardLabel = isAdmin ? 'Admin' : isExpert ? 'My Dashboard' : profile?.is_partner ? 'Partner Portal' : 'Profile'
 
   return (
     <nav className="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-[#E5E7EB] shadow-sm">

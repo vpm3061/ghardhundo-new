@@ -168,6 +168,7 @@ export default function PropertyCard({ property, userId, savedIds }: { property:
             Site Visit
           </Link>
           <WhatsAppButton
+            verifiedForPartner={property.is_active && property.orenzaa_verified===true}
             propertyTitle={property.title}
             price={price}
             location={location || property.city || ''}

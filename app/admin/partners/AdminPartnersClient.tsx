@@ -32,7 +32,7 @@ export default function AdminPartnersClient({ applications: initial }: Props) {
     const supabase = createClient()
     await Promise.all([
       supabase.from('partner_applications').update({ status: 'approved' }).eq('id', app.id),
-      supabase.from('profiles').update({ role: 'expert', is_partner: true }).eq('id', app.user_id),
+      supabase.from('profiles').update({ is_partner: true }).eq('id', app.user_id),
     ])
     setApplications(prev => prev.map(a => a.id === app.id ? { ...a, status: 'approved' } : a))
     setLoading(null)

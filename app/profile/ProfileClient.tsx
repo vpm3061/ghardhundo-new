@@ -185,6 +185,7 @@ export default function ProfileClient({
               </div>
               <div className="flex items-center gap-2 shrink-0">
                 <WhatsAppButton
+                  verifiedForPartner={p.is_active && p.orenzaa_verified===true}
                   propertyTitle={p.title}
                   price={p.price_min ? fmtPrice(p.price_min) : 'Price on request'}
                   location={[p.locality || p.sector, p.city].filter(Boolean).join(', ')}

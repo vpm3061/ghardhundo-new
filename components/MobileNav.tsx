@@ -31,26 +31,26 @@ const PROFILE_ICON = (active: boolean) => (
 export default function MobileNav() {
   const pathname = usePathname()
   const [user, setUser] = useState<{ id: string; email?: string } | null>(null)
-  const [profile, setProfile] = useState<{ role: string; expert_registered: boolean } | null>(null)
+  const [profile, setProfile] = useState<{ role: string; expert_registered: boolean; is_partner:boolean } | null>(null)
 
   useEffect(() => {
     const supabase = createClient()
     supabase.auth.getUser().then(({ data: { user } }) => {
       if (!user) return
       setUser(user)
-      supabase.from('profiles').select('role, expert_registered')
+      supabase.from('profiles').select('role, expert_registered, is_partner')
         .eq('id', user.id).single()
         .then(({ data }) => setProfile(data))
     })
   }, [])
 
   const isAdmin = user?.email === process.env.NEXT_PUBLIC_ADMIN_EMAIL || user?.email === 'tellitorg1@gmail.com'
-  const isExpert = profile?.role === 'expert' || !!profile?.expert_registered
+  const isExpert = !!profile?.expert_registered
   const profileTab = isAdmin
     ? { href: '/admin', label: 'Admin' }
     : isExpert
       ? { href: '/expert', label: 'Dashboard' }
-      : { href: '/profile', label: 'Profile' }
+      : profile?.is_partner ? {href:'/partner',label:'Partner'} : { href: '/profile', label: 'Profile' }
 
   const TABS = [
     { href: '/', label: 'Home', exact: true, icon: HOME_ICON },

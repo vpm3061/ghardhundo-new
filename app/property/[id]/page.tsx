@@ -204,6 +204,7 @@ export default async function PropertyDetailPage({ params }: { params: Promise<{
                 <div className="flex items-center gap-2 shrink-0 mt-1">
                   <HeartButton propertyId={p.id} userId={user?.id} initialSaved={isSaved} />
                   <WhatsAppButton
+                    verifiedForPartner={property.is_active && property.orenzaa_verified===true}
                   propertyTitle={p.title}
                   price={priceStr}
                   location={[p.locality, p.sector, p.city].filter(Boolean).join(', ') || ''}

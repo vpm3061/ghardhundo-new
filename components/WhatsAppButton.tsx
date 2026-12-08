@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react'
 import { propertyShareMessage } from '@/lib/property-sharing'
 import { createClient } from '@/lib/supabase/client'
+import TrackedPropertyShare from './TrackedPropertyShare'
 let partnerLookup: Promise<string | null> | null = null
 
 interface WhatsAppButtonProps {
@@ -12,13 +13,15 @@ interface WhatsAppButtonProps {
   rera?: string | null
   label?: string
   className?: string
+  verifiedForPartner?: boolean
 }
 
 export default function WhatsAppButton({
-  propertyId, propertyTitle, price, location, rera, label = 'Share on WhatsApp', className = '',
+  propertyId, propertyTitle, price, location, rera, label = 'Share on WhatsApp', className = '', verifiedForPartner=false,
 }: WhatsAppButtonProps) {
   const [href, setHref] = useState('https://wa.me/')
   const [ready, setReady] = useState(false)
+  const [partnerId,setPartnerId]=useState<string|null>(null)
 
   useEffect(() => {
     let active = true
@@ -27,7 +30,7 @@ export default function WhatsAppButton({
     const load = () => {
       setReady(false)
       partnerLookup ||= fetch('/api/referral', { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error('Share unavailable'); return r.json() }).then(d => d.partnerId || null)
-      void partnerLookup.then(partnerId => { update(partnerId); if (active) setReady(true) }).catch(() => { partnerLookup = null })
+      void partnerLookup.then(partnerId => { update(partnerId); if (active) {setPartnerId(partnerId);setReady(true)} }).catch(() => { partnerLookup = null })
     }
     load()
     const { data: { subscription } } = createClient().auth.onAuthStateChange(event => {
@@ -36,6 +39,9 @@ export default function WhatsAppButton({
     return () => { active = false; subscription.unsubscribe() }
   }, [propertyId, propertyTitle, price, location, rera])
 
+  if(ready&&partnerId) return verifiedForPartner
+    ? <TrackedPropertyShare id={propertyId} title={propertyTitle} price={price} location={location} rera={rera} partnerId={partnerId}/>
+    : <span className="text-xs text-slate-500">Partner sharing available after Orenzaa verification.</span>
   return (
     <a
       href={href}
