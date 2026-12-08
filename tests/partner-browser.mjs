@@ -15,7 +15,7 @@ try {
  const fixture=props=>renderToStaticMarkup(React.createElement(AppRouterContext.Provider,{value:{refresh(){}}},React.createElement(PartnerClient,props)))
  const show=async props=>{await page.setContent(`<html><head>${styles.map(href=>`<link rel="stylesheet" href="${href}">`).join('')}</head><body><main class="mx-auto max-w-6xl px-4 py-8">${fixture(props)}</main></body></html>`);await page.waitForTimeout(300);assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false)}
  await show({portal:{member:null,partnerId:null,leads:[],kyc:null},profile:null,properties:[]})
- assert.equal(await page.getByRole('radio').count(),4)
+ assert.equal(await page.getByRole('radio').count(),6)
  assert.equal(await page.getByRole('combobox').locator('option').count(),7)
  assert.equal(await page.getByRole('textbox',{name:'WhatsApp Number',exact:true}).isDisabled(),true)
  assert.equal(await page.getByText('PAN Number',{exact:true}).count(),0)
@@ -25,5 +25,10 @@ try {
  await page.getByRole('button',{name:'Copy Tracked Link'}).waitFor()
  assert.match(await page.locator('body').innerText(),/UTR-QA-123456/)
  assert.doesNotMatch(await page.locator('body').innerText(),/HOT|WARM|COLD/)
+ assert.equal(await page.getByRole('progressbar').getAttribute('aria-valuenow'),'5')
+ assert.equal(await page.locator('[data-partner-progress] li').count(),5)
+ await show({kycSetup:true,portal:{member:{full_name:'Test Partner'},partnerId:'ORZ-LKO-1042',kyc:null,leads:[]},profile:null,properties:[]})
+ assert.equal(await page.getByRole('button',{name:'Skip for Now'}).getAttribute('type'),'button')
+ assert.equal(await page.getByRole('textbox',{name:'Aadhaar Number (optional)'}).count(),1)
  console.log('PASS: authenticated entry redirect, mobile onboarding and partner dashboard fixtures, verified share URL, masked tracker, KYC separation')
 } finally {await browser.close()}

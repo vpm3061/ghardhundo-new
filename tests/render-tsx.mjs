@@ -6,6 +6,10 @@ registerHooks({
   resolve(specifier,context,nextResolve) {
     if(specifier==='next/navigation') return nextResolve('next/navigation.js',context)
     if(specifier==='next/link') return nextResolve('next/link.js',context)
+    if(specifier.startsWith('./') && context.parentURL) {
+      const base=new URL(specifier,context.parentURL)
+      if(existsSync(fileURLToPath(base)+'.tsx')) return nextResolve(base.href+'.tsx',context)
+    }
     if(specifier.startsWith('@/')) {
       const base=new URL('../'+specifier.slice(2),import.meta.url)
       for(const suffix of ['.ts','.tsx']) if(existsSync(fileURLToPath(base)+suffix)) return nextResolve(base.href+suffix,context)

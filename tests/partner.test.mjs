@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import {test} from 'node:test'
 import {safeReturnPath} from '../lib/auth-redirect.ts'
-import {confirmedPayout,PARTNER_CITIES,PARTNER_BACKGROUNDS,PARTNER_STAGES} from '../lib/partner.ts'
+import {confirmedPayout,PARTNER_CITIES,PARTNER_BACKGROUNDS,PARTNER_STAGES,partnerStage} from '../lib/partner.ts'
 import {propertyShareMessage} from '../lib/property-sharing.ts'
 test('auth returns to portal and property drafts without permitting external redirects',()=>{
  for(const path of ['/partner','/properties/test--id?ref=ORZ-GDD-1043','/ai'])assert.equal(safeReturnPath(path,'https://orenzaa.com'),path)
@@ -13,5 +13,9 @@ test('partner sharing includes canonical tracked URL and explicit project detail
 })
 test('unknown payout is never estimated; onboarding choices and tracker remain bounded',()=>{
  assert.equal(confirmedPayout(null),'Awaiting Admin confirmation');assert.equal(confirmedPayout(10000),'₹10,000');assert.equal(confirmedPayout(0),'₹0')
- assert.equal(PARTNER_CITIES.length,6);assert.equal(PARTNER_BACKGROUNDS.length,4);assert.equal(PARTNER_STAGES.length,6)
+ assert.equal(PARTNER_CITIES.length,6);assert.equal(PARTNER_BACKGROUNDS.length,6);assert.equal(PARTNER_STAGES.length,5)
+})
+
+test('payout bookkeeping maps to the five buyer-friendly reward stages',()=>{
+ assert.equal(partnerStage('Payout Pending'),'Deal Closed');assert.equal(partnerStage('Paid'),'Reward Paid');assert.equal(partnerStage('Reward Paid'),'Reward Paid')
 })
