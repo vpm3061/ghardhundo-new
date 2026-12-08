@@ -1,9 +1,5 @@
 'use client'
-import { useState, useEffect } from 'react'
 import { propertyShareMessage } from '@/lib/property-sharing'
-import { createClient } from '@/lib/supabase/client'
-import TrackedPropertyShare from './TrackedPropertyShare'
-let partnerLookup: Promise<string | null> | null = null
 
 interface WhatsAppButtonProps {
   propertyTitle: string
@@ -17,39 +13,16 @@ interface WhatsAppButtonProps {
 }
 
 export default function WhatsAppButton({
-  propertyId, propertyTitle, price, location, rera, label = 'Share on WhatsApp', className = '', verifiedForPartner=false,
+  propertyId, propertyTitle, price, location, rera, label = 'Share on WhatsApp', className = '',
 }: WhatsAppButtonProps) {
-  const [href, setHref] = useState('https://wa.me/')
-  const [ready, setReady] = useState(false)
-  const [partnerId,setPartnerId]=useState<string|null>(null)
-
-  useEffect(() => {
-    let active = true
-    const update = (partnerId: string | null) => { if (active) setHref('https://wa.me/?text=' + encodeURIComponent(propertyShareMessage({ id: propertyId, title: propertyTitle, price, location, rera, partnerId }, window.location.origin))) }
-    update(null)
-    const load = () => {
-      setReady(false)
-      partnerLookup ||= fetch('/api/referral', { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error('Share unavailable'); return r.json() }).then(d => d.partnerId || null)
-      void partnerLookup.then(partnerId => { update(partnerId); if (active) {setPartnerId(partnerId);setReady(true)} }).catch(() => { partnerLookup = null })
-    }
-    load()
-    const { data: { subscription } } = createClient().auth.onAuthStateChange(event => {
-      if (event === 'SIGNED_IN' || event === 'SIGNED_OUT') { partnerLookup = null; load() }
-    })
-    return () => { active = false; subscription.unsubscribe() }
-  }, [propertyId, propertyTitle, price, location, rera])
-
-  if(ready&&partnerId) return verifiedForPartner
-    ? <TrackedPropertyShare id={propertyId} title={propertyTitle} price={price} location={location} rera={rera} partnerId={partnerId}/>
-    : <span className="text-xs text-slate-500">Partner sharing available after Orenzaa verification.</span>
+  const href='https://wa.me/?text='+encodeURIComponent(propertyShareMessage({id:propertyId,title:propertyTitle,price,location,rera},'https://orenzaa.com'))
   return (
     <a
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      aria-disabled={!ready}
-      title={ready ? label : 'Preparing your share link. Refresh if it stays unavailable.'}
-      onClick={e => { e.stopPropagation(); if (!ready) e.preventDefault() }}
+      title={label}
+      onClick={e => e.stopPropagation()}
       suppressHydrationWarning
       className={`flex items-center gap-1.5 text-xs font-600 px-3 py-1.5 rounded-full transition-all ${className}`}
       style={{
