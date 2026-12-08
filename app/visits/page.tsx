@@ -1,3 +1,4 @@
+import StatusRefresh from '@/components/StatusRefresh'
 import { VIP_PASS_FIELDS, toVipPass } from '@/lib/vip-pass'
 import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
@@ -28,7 +29,7 @@ export default async function VisitsPage() {
   }).filter(Boolean) as Property[]
 
   return <>
-    <Navbar />
+    <StatusRefresh/><Navbar />
     <main className="mx-auto max-w-5xl px-4 py-10 pb-28">
       <h1 className="mb-2 text-2xl font-bold text-slate-800">My VIP Visit Passes</h1>
       <p className="mb-6 text-sm text-slate-600">Your visit requests, confirmed slots and saved property shortlist.</p>

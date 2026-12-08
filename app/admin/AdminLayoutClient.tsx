@@ -3,24 +3,12 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
+import {ADMIN_TABS} from '@/lib/admin-command'
+import InventoryTabs from './InventoryTabs'
+import StatusRefresh from '@/components/StatusRefresh'
 import AdminLeadAlerts from '@/components/AdminLeadAlerts'
 
-const MENU = [
-  { href: '/admin/partners', icon: '🤝', label: 'Partner KYC & Payouts' },
-  { href: '/admin/deals', icon: '₹', label: 'Deal Settlements' },
-  { href: '/admin/social', icon: 'in', label: 'LinkedIn Posts' },
-  { href: '/admin',             icon: '📊', label: 'Dashboard'   },
-  { href: '/admin/leads',       icon: '👥', label: 'Leads'       },
-  { href: '/admin/properties',  icon: '🏢', label: 'Properties'  },
-  { href: '/admin/builders',    icon: '🏗️', label: 'Builders'    },
-  { href: '/admin/experts',     icon: '🤝', label: 'Experts'     },
-  { href: '/admin/cpl',         icon: '🎯', label: 'CPL Deals'   },
-  { href: '/admin/banners',     icon: '🖼️', label: 'Banners'     },
-  { href: '/admin/advertise-enquiries', icon: '📢', label: 'Ad Enquiries' },
-  { href: '/admin/verifications', icon: '✅', label: 'Verifications' },
-  { href: '/admin/payments',    icon: '💳', label: 'Revenue'     },
-  { href: '/admin/traffic',     icon: '🌐', label: 'Traffic'     },
-]
+const MENU = ADMIN_TABS
 
 export default function AdminLayoutClient({
   children,
@@ -34,9 +22,9 @@ export default function AdminLayoutClient({
   const [sidebarOpen, setSidebarOpen] = useState(false)
 
   const isActive = (href: string) =>
-    href === '/admin' ? pathname === '/admin' : pathname.startsWith(href)
+    href === '/admin' ? pathname === '/admin' : href === '/admin/properties' ? ['/admin/properties','/admin/experts','/admin/partners','/admin/verifications','/admin/builders'].some(p=>pathname.startsWith(p)) : pathname.startsWith(href)
 
-  const currentLabel = MENU.find(m => isActive(m.href))?.label || 'Dashboard'
+  const currentLabel = MENU.find(m => isActive(m.href))?.label || 'Tools'
 
   const handleSignOut = async () => {
     await createClient().auth.signOut()
@@ -98,6 +86,7 @@ export default function AdminLayoutClient({
               </Link>
             )
           })}
+          <details className="mt-5 border-t pt-4"><summary className="cursor-pointer px-3 text-sm text-slate-500">More / Tools</summary><Link href="/admin/social" onClick={()=>setSidebarOpen(false)} className="block px-3 py-3 text-sm">LinkedIn Posts</Link></details>
         </nav>
 
         {/* Footer */}
@@ -111,7 +100,7 @@ export default function AdminLayoutClient({
       </aside>
 
       {/* MAIN */}
-      <main className="md:ml-56 flex-1 min-h-screen flex flex-col">
+      <main className="md:ml-56 min-w-0 flex-1 min-h-screen flex flex-col">
 
         {/* Top bar */}
         <header className="sticky top-0 z-30 flex items-center justify-between px-4 sm:px-6 py-3 bg-white border-b border-[#E5E7EB]">
@@ -142,8 +131,8 @@ export default function AdminLayoutClient({
 
         {/* Page content */}
         <div className="flex-1 p-4 sm:p-6 bg-[#FAFAF9]">
-          <AdminLeadAlerts />
-          {children}
+          <StatusRefresh/><AdminLeadAlerts />
+          <InventoryTabs/>{children}
         </div>
 
       </main>

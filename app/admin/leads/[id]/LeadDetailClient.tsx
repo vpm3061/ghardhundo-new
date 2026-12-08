@@ -3,12 +3,11 @@ import { useState, useTransition } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
 
-const STATUS_OPTIONS = ['New', 'Tagged', 'Visited', 'Closed', 'Lost', 'Called', 'Visit Fixed', 'Deal Done', 'Not Interested'] as const
+const STATUS_OPTIONS = ['New', 'Visit Fixed', 'Visited', 'Deal Done', 'Not Interested'] as const
 type LeadStatus = typeof STATUS_OPTIONS[number]
 
 const STATUS_STYLES: Partial<Record<LeadStatus, { bg: string; color: string; border: string }>> = {
   'New':            { bg: 'rgba(0,0,0,0.03)', color: '#6B7280', border: 'rgba(0,0,0,0.06)' },
-  'Called':         { bg: 'rgba(59,130,246,0.1)',   color: '#3B82F6', border: 'rgba(59,130,246,0.3)'   },
   'Visit Fixed':    { bg: 'rgba(251,146,60,0.08)',   color: '#FB923C', border: 'rgba(251,146,60,0.25)'   },
   'Deal Done':      { bg: 'rgba(16,185,129,0.1)',   color: '#22C55E', border: 'rgba(16,185,129,0.3)'   },
   'Not Interested': { bg: 'rgba(239,68,68,0.08)',   color: '#EF4444', border: 'rgba(239,68,68,0.25)'   },
@@ -23,8 +22,8 @@ export default function LeadDetailClient({ leadId, currentStatus }: { leadId: st
   const updateStatus = (newStatus: LeadStatus) => {
     startTransition(async () => {
       setError('')
-      const { data, error } = await createClient().from('leads').update({ status: newStatus }).eq('id', leadId).select('id').single()
-      if (error || !data) { setError('Could not update the lead status. Please try again.'); return }
+      const { error } = await createClient().rpc('admin_lead_update',{target:leadId,new_status:newStatus,expert:null,assign_expert:false})
+      if (error) { setError('Could not update the lead status. Please try again.'); return }
       setStatus(newStatus)
       router.refresh()
     })
@@ -46,7 +45,7 @@ export default function LeadDetailClient({ leadId, currentStatus }: { leadId: st
                 color: active ? ss.color : '#9CA3AF',
                 borderColor: active ? ss.border : 'rgba(0,0,0,0.05)',
               }}>
-              {active && '✓ '}{s}
+              {active && '✓ '}{s==='Visit Fixed'?'Visit Scheduled':s==='Deal Done'?'Deal Closed':s}
             </button>
           )
         })}

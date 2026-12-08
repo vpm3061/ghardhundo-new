@@ -1,8 +1,4 @@
-import { createClient } from '@/lib/supabase/server'
+﻿import {createClient} from '@/lib/supabase/server'
+import type {AdminCommand} from '@/lib/admin-command'
 import DealReview from './DealReview'
-export default async function DealsPage() {
- const supabase=await createClient()
- const {data,error}=await supabase.from('expert_deals').select('*,profiles!expert_deals_expert_id_fkey(full_name),leads(project_name)').order('created_at',{ascending:false})
- if(error)throw new Error('Unable to load deal records')
- return <div className="mx-auto max-w-5xl space-y-5 p-4 sm:p-8"><h1 className="text-2xl font-bold">Deal Settlements</h1><p className="text-sm text-slate-600">Review closed deals and enter the confirmed expert commission. These records do not initiate payment transfers. Mark Paid only after payment has been completed separately.</p>{data?.length?data.map(d=><DealReview key={d.id} deal={d}/>):<p>No closed deals awaiting review.</p>}</div>
-}
+export default async function DealsPage(){const {data,error}=await (await createClient()).rpc('get_admin_command');if(error)throw new Error('Unable to load settlements');const d=data as AdminCommand;return <div className="space-y-5"><h1 className="text-2xl font-bold">Deals &amp; Settlements</h1><p className="text-sm text-slate-600">Each closed lead creates one Deal Record. Enter exact confirmed figures; blank amounts remain unconfirmed. Record payments only after they happen outside Orenzaa.</p>{d.deals.length?d.deals.map(deal=><DealReview key={`${deal.id}-${deal.revision}`} deal={deal}/>):<p className="rounded-xl border bg-white p-5">No closed deals yet. Mark a lead Deal Closed in Leads &amp; VIP Visits to create its record.</p>}</div>}

@@ -1,3 +1,4 @@
+import StatusRefresh from '@/components/StatusRefresh'
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import Navbar from '@/components/Navbar'
@@ -97,7 +98,7 @@ export default async function ExpertPage() {
           {gateProfile?.is_partner && gateProfile.partner_id && <p className="mt-3 rounded-xl bg-orange-50 p-3 text-sm text-orange-800">Partner ID: <strong>{gateProfile.partner_id}</strong> · Property WhatsApp shares automatically include your referral link.</p>}
         </div>
 
-        <ExpertClient
+        <><StatusRefresh/><ExpertClient
           userId={user.id}
           fullName={profile?.full_name || null}
           email={profile?.email || user.email || ''}
@@ -116,7 +117,7 @@ export default async function ExpertPage() {
           analytics={analytics}
           audit={audit}
           workspace={workspace || {leads: [], deals: []}}
-        />
+        /></>
       </main>
       <MobileNav />
     </>
