@@ -137,7 +137,7 @@ export default function PropertyDetailClient({ photos, rera, photoMetadata={} }:
               ›
             </button>
           )}
-          <div className="absolute bottom-4 rounded-full bg-white/15 px-3 py-1 text-sm text-white">
+          <div className="absolute bottom-20 rounded-full bg-white/15 px-3 py-1 text-sm text-white">
             {current + 1} / {photos.length} · use arrow keys to browse
           </div>
         </div>
