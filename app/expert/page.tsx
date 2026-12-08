@@ -36,6 +36,9 @@ export default async function ExpertPage() {
     supabase.from('expert_subscriptions').select('plan, status, expires_at').eq('expert_id', user.id).eq('status', 'Active').limit(1),
   ])
 
+  const { data: workspace, error: workspaceError } = await supabase.rpc('get_expert_workspace')
+  if (workspaceError) throw new Error('Unable to load expert workflow. Please retry.')
+
   const propIds = (properties || []).map(p => p.id)
 
   const [{ data: auditData }, { data: views }] = await Promise.all([
@@ -112,6 +115,7 @@ export default async function ExpertPage() {
           planExpiry={subData?.[0]?.expires_at ?? null}
           analytics={analytics}
           audit={audit}
+          workspace={workspace || {leads: [], deals: []}}
         />
       </main>
       <MobileNav />

@@ -1,4 +1,5 @@
 'use client'
+import PhotoBadge from '@/components/PhotoBadge'
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
@@ -163,13 +164,14 @@ export default function ProfileClient({
               <a href="/properties" className="btn-accent text-sm px-5 py-2.5 inline-block">Browse Properties</a>
             </div>
           ) : savedProperties.map(p => (
-            <div key={p.id} className="glass p-4 flex items-center gap-3">
-              <div className="w-14 h-14 rounded-xl overflow-hidden shrink-0"
+            <div key={p.id} className="glass p-4 flex flex-wrap items-center gap-3">
+              <div className="relative w-full h-40 rounded-xl overflow-hidden shrink-0"
                 style={{ background: 'rgba(0,0,0,0.03)', border: '1px solid rgba(0,0,0,0.05)' }}>
                 {p.photos?.[0]
                   ? <img src={p.photos[0]} alt="" className="w-full h-full object-cover" />
                   : <div className="w-full h-full flex items-center justify-center" style={{ color: '#9CA3AF' }}>🏢</div>
                 }
+                {p.photos?.[0] && <PhotoBadge rera={p.rera_number} actual={p.photo_metadata?.[p.photos[0]]?.is_actual_photo===true} />}
               </div>
               <div className="flex-1 min-w-0">
                 <Link href={`/property/${p.id}`} className="font-600 text-sm truncate block" style={{ color: '#111827' }}>

@@ -6,7 +6,7 @@ import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
   title: 'Property Requirements',
-  description: 'Answer 5 questions and get matched with premium properties across India.',
+  description: 'Answer 4 quick steps and get matched with premium properties across India.',
 }
 
 export default async function AIMatchPage() {
@@ -27,7 +27,7 @@ export default async function AIMatchPage() {
             Find your ideal property
           </h1>
           <p className="text-[#6B7280] text-sm">
-            Five quick steps · Your requirement and preferred visit slot
+            Four quick steps · Your requirement and preferred visit slot
           </p>
         </div>
 

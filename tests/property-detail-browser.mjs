@@ -23,7 +23,6 @@ try {
   assert.equal(await dialog.locator('button[aria-pressed]').count(),3)
   assert.match(await dialog.innerText(),/Ganpati/)
   await dialog.getByRole('button',{name:'Self-Use / Family',exact:true}).click()
-  await dialog.getByRole('button',{name:'Right Now / Immediate',exact:true}).click()
   await dialog.getByRole('button',{name:'Self-Funded (No Loan)',exact:true}).click()
   assert.equal(await dialog.locator('button[aria-pressed]').count(),4)
   await dialog.getByRole('button',{name:/^Tomorrow Evening/}).click()

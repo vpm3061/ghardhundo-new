@@ -1,0 +1,10 @@
+'use client'
+import {useState} from 'react'
+import {useRouter} from 'next/navigation'
+import {createClient} from '@/lib/supabase/client'
+type Deal={id:string;lead_id:string;commission_amount:number|null;status:string;profiles:{full_name:string|null}|null;leads:{project_name:string|null}|null}
+export default function DealReview({deal}:{deal:Deal}) {
+ const router=useRouter(),[amount,setAmount]=useState(deal.commission_amount?.toString()||''),[status,setStatus]=useState(deal.status),[busy,setBusy]=useState(false),[message,setMessage]=useState('')
+ async function save(e:React.FormEvent) {e.preventDefault();setBusy(true);setMessage('');try{const {error}=await createClient().rpc('confirm_expert_deal',{deal_id:deal.id,amount:Number(amount),settlement_status:status});if(error)throw error;setMessage('Confirmed amount saved.');router.refresh()}catch(e){setMessage((e as {message?:string}).message||'Please retry.')}finally{setBusy(false)}}
+ return <form onSubmit={save} className="space-y-3 rounded-2xl border bg-white p-5"><h2 className="font-bold">{deal.leads?.project_name||'Property deal'}</h2><p className="text-sm">Expert: {deal.profiles?.full_name||'Property Expert'} · User #{deal.lead_id.slice(-4).toUpperCase()}</p><p className="break-all text-xs text-slate-500">Deal {deal.id}</p><div className="grid gap-3 sm:grid-cols-2"><label className="text-sm">Admin-confirmed expert commission (₹)<input required type="number" min="0" max="999999999999" step="0.01" value={amount} onChange={e=>setAmount(e.target.value)} className="mt-1 block w-full rounded-lg border p-3"/></label><label className="text-sm">Settlement status<select value={status} onChange={e=>setStatus(e.target.value)} className="mt-1 block w-full rounded-lg border p-3"><option value="pending">Pending Deal Commission</option><option value="under_settlement">Under Settlement</option><option value="paid">Paid Commission</option></select></label></div><button disabled={busy} className="rounded-xl bg-orange-500 px-4 py-3 text-white disabled:opacity-50">{busy?'Saving…':'Confirm & Save'}</button>{message&&<p role="status" className="text-sm">{message}</p>}</form>
+}

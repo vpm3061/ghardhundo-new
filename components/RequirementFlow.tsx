@@ -1,6 +1,6 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
-import { PURPOSES, TIMELINES, FUNDING, REQUIREMENT_BUDGETS, visitSlots } from '@/lib/requirements'
+import { PURPOSES, FUNDING, REQUIREMENT_BUDGETS, visitSlots } from '@/lib/requirements'
 import type { VipPass } from '@/lib/trust'
 import DigitalVipPass from './DigitalVipPass'
 import { captureAttribution } from '@/lib/referral-client'
@@ -8,10 +8,10 @@ import { captureAttribution } from '@/lib/referral-client'
 export default function RequirementFlow({ userId, propertyId, propertyTitle, onSuccess }: { userId: string | null; propertyId?: string; propertyTitle?: string; onSuccess?: () => void }) {
   const [step, setStep] = useState(0), [busy, setBusy] = useState(false), [error, setError] = useState('')
   const [slots, setSlots] = useState<ReturnType<typeof visitSlots>>([])
-  const [form, setForm] = useState({ purpose: '', timeline: '', loan_status: '', urgency_timeline: '', visit_date: '', name: '', phone: '', budget: '', disclaimer_accepted: false })
+  const [form, setForm] = useState({ purpose: '', loan_status: '', urgency_timeline: '', visit_date: '', name: '', phone: '', budget: '', disclaimer_accepted: false })
   const [result, setResult] = useState<{ pass: VipPass | null; summary: Record<string, string> } | null>(null)
   const requestId = useRef(''), title = useRef<HTMLHeadingElement>(null)
-  const storageKey = `orenzaa-requirement:v2:${propertyId || 'general'}`
+  const storageKey = `orenzaa-requirement:v3:${propertyId || 'general'}`
   useEffect(() => {
     setSlots(visitSlots())
     try {
@@ -21,9 +21,9 @@ export default function RequirementFlow({ userId, propertyId, propertyTitle, onS
   }, [storageKey])
   useEffect(() => { title.current?.focus() }, [step])
   const change = (key: string, value: string | boolean) => { requestId.current = ''; setForm(prev => ({ ...prev, [key]: value })); setError('') }
-  const options = [PURPOSES, TIMELINES, FUNDING, slots.map(s => s.label)][step] || []
-  const keys = ['purpose', 'timeline', 'loan_status', 'urgency_timeline'] as const
-  const headings = ['What are you buying for?', 'When do you plan to purchase?', 'How will you fund your property?', 'Choose your preferred visit slot', 'Quick contact & confirmation']
+  const options = [PURPOSES, FUNDING, slots.map(s => s.label)][step] || []
+  const keys = ['purpose', 'loan_status', 'urgency_timeline'] as const
+  const headings = ['What are you buying for?', 'How will you fund your property?', 'Choose your preferred visit slot', 'Quick contact & confirmation']
   function choose(value: string) {
     const slot = slots.find(s => s.label === value)
     requestId.current = ''
@@ -34,7 +34,7 @@ export default function RequirementFlow({ userId, propertyId, propertyTitle, onS
     e.preventDefault(); setError('')
     const currentSlots = visitSlots()
     if (currentSlots.find(s => s.label === form.urgency_timeline)?.date !== form.visit_date) {
-      setSlots(currentSlots); setStep(3); setError('The date has changed. Please choose your preferred visit slot again.'); return
+      setSlots(currentSlots); setStep(2); setError('The date has changed. Please choose your preferred visit slot again.'); return
     }
     if (!userId) {
       sessionStorage.setItem(storageKey, JSON.stringify({ form, step, savedAt: Date.now(), requestId: requestId.current }))
@@ -68,18 +68,18 @@ export default function RequirementFlow({ userId, propertyId, propertyTitle, onS
     </section>
     {result.pass && <DigitalVipPass pass={result.pass} />}
   </div>
-  const progress = (step + 1) / 5
+  const progress = (step + 1) / 4
   return <form onSubmit={submit} className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-7">
     <div className="mb-6 flex items-center gap-4">
-      <div role="progressbar" aria-label="Requirement progress" aria-valuemin={0} aria-valuemax={5} aria-valuenow={step + 1} className="relative h-16 w-16 shrink-0">
+      <div role="progressbar" aria-label="Requirement progress" aria-valuemin={0} aria-valuemax={4} aria-valuenow={step + 1} className="relative h-16 w-16 shrink-0">
         <svg viewBox="0 0 64 64" className="h-full w-full -rotate-90" aria-hidden="true"><circle cx="32" cy="32" r="27" fill="none" stroke="#e2e8f0" strokeWidth="5" /><circle cx="32" cy="32" r="27" fill="none" stroke="#f97316" strokeWidth="5" strokeLinecap="round" strokeDasharray={170} strokeDashoffset={170 * (1 - progress)} className="transition-all duration-300 motion-reduce:transition-none" /></svg>
-        <span className="absolute inset-0 flex items-center justify-center text-sm font-semibold">{step + 1}/5</span>
+        <span className="absolute inset-0 flex items-center justify-center text-sm font-semibold">{step + 1}/4</span>
       </div>
-      <div><p className="text-sm text-orange-700">Step {step + 1} of 5</p><h2 ref={title} tabIndex={-1} className="text-lg font-bold outline-none">{headings[step]}</h2>{propertyTitle && <p className="mt-1 text-xs text-slate-500">{propertyTitle}</p>}</div>
+      <div><p className="text-sm text-orange-700">Step {step + 1} of 4</p><h2 ref={title} tabIndex={-1} className="text-lg font-bold outline-none">{headings[step]}</h2>{propertyTitle && <p className="mt-1 text-xs text-slate-500">{propertyTitle}</p>}</div>
     </div>
     {error && <p role="alert" className="mb-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
-    {step < 4 ? <div className="grid gap-3">{options.map(value => <button type="button" key={value} onClick={() => choose(value)} aria-pressed={form[keys[step]] === value} className="rounded-xl border border-slate-200 p-4 text-left font-medium hover:border-orange-400 hover:bg-orange-50 focus-visible:ring-2 focus-visible:ring-orange-500">
-      {value}{step === 3 && <span className="mt-1 block text-xs font-normal text-slate-500">{slots.find(s => s.label === value)?.date} · {slots.find(s => s.label === value)?.time} · subject to confirmation</span>}
+    {step < 3 ? <div className="grid gap-3">{options.map(value => <button type="button" key={value} onClick={() => choose(value)} aria-pressed={form[keys[step]] === value} className="rounded-xl border border-slate-200 p-4 text-left font-medium hover:border-orange-400 hover:bg-orange-50 focus-visible:ring-2 focus-visible:ring-orange-500">
+      {value}{step === 2 && <span className="mt-1 block text-xs font-normal text-slate-500">{slots.find(s => s.label === value)?.date} · {slots.find(s => s.label === value)?.time} · subject to confirmation</span>}
     </button>)}</div> : <div className="space-y-4">
       <label className="block text-sm">Full name<input required minLength={2} maxLength={100} autoComplete="name" value={form.name} onChange={e => change('name', e.target.value)} className="input-dark mt-1" /></label>
       <label className="block text-sm">Phone / WhatsApp number<input required type="tel" autoComplete="tel" maxLength={25} value={form.phone} onChange={e => change('phone', e.target.value)} className="input-dark mt-1" /></label>

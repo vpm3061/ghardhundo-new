@@ -6,7 +6,7 @@ export default function VisitBookingModal({ propertyId, propertyTitle, userId }:
   const dialog = useRef<HTMLDialogElement>(null)
   const titleId = useId()
   useEffect(() => {
-    try { if (sessionStorage.getItem(`orenzaa-requirement:v2:${propertyId}`)) dialog.current?.showModal() } catch {}
+    try { if (sessionStorage.getItem(`orenzaa-requirement:v3:${propertyId}`)) dialog.current?.showModal() } catch {}
   }, [propertyId])
   function open() {
     dialog.current?.showModal()

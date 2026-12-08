@@ -1,7 +1,8 @@
 'use client'
 import { useEffect, useState } from 'react'
+import PhotoBadge, { type PhotoMetadata } from '@/components/PhotoBadge'
 
-export default function PropertyDetailClient({ photos }: { photos: string[] }) {
+export default function PropertyDetailClient({ photos, rera, photoMetadata={} }: { photos: string[]; rera?:string|null; photoMetadata?:PhotoMetadata }) {
   const [current, setCurrent] = useState(0)
   const [isViewerOpen, setIsViewerOpen] = useState(false)
 
@@ -35,6 +36,7 @@ export default function PropertyDetailClient({ photos }: { photos: string[] }) {
     <div>
       {/* Main image */}
       <div className="relative w-full h-72 sm:h-96 bg-slate-100 rounded-2xl overflow-hidden">
+        <PhotoBadge rera={rera} actual={photoMetadata[photos[current]]?.is_actual_photo===true} />
         <img
           src={photos[current]}
           alt={`Photo ${current + 1}`}
@@ -81,11 +83,12 @@ export default function PropertyDetailClient({ photos }: { photos: string[] }) {
             <button
               key={i}
               onClick={() => setCurrent(i)}
-              className={`flex-shrink-0 w-16 h-12 rounded-lg overflow-hidden border-2 transition-colors ${
+              className={`relative flex-shrink-0 w-40 h-28 rounded-lg overflow-hidden border-2 transition-colors ${
                 i === current ? 'border-[#E8FF47]' : 'border-transparent'
               }`}
             >
               <img src={ph} alt="" className="w-full h-full object-cover" />
+              <PhotoBadge compact rera={rera} actual={photoMetadata[ph]?.is_actual_photo===true} />
             </button>
           ))}
         </div>
@@ -99,6 +102,7 @@ export default function PropertyDetailClient({ photos }: { photos: string[] }) {
           aria-label={`Property photo ${current + 1} of ${photos.length}`}
           onClick={() => setIsViewerOpen(false)}
         >
+          <PhotoBadge rera={rera} actual={photoMetadata[photos[current]]?.is_actual_photo===true} />
           <button
             type="button"
             onClick={() => setIsViewerOpen(false)}

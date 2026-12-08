@@ -1,5 +1,6 @@
 'use client'
 import { propertyPath } from '@/lib/property-sharing'
+import PhotoBadge from './PhotoBadge'
 import Link from 'next/link'
 import { useEffect, useRef } from 'react'
 import WhatsAppButton from './WhatsAppButton'
@@ -90,6 +91,7 @@ export default function PropertyCard({ property, userId, savedIds }: { property:
         )}
 
         {/* Scrim */}
+        {photo && <PhotoBadge rera={property.rera_number} actual={property.photo_metadata?.[photo]?.is_actual_photo===true} />}
         <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent" />
 
         {/* Heart button */}

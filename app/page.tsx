@@ -99,7 +99,7 @@ export default async function HomePage() {
           <div className="text-center mb-8">
             <p className="text-sm font-medium text-[#FB923C] mb-2">Property Requirements</p>
             <h2 className="text-3xl font-heading font-800 text-[#111827]">Find Your Perfect Home</h2>
-            <p className="text-[#6B7280] mt-2 text-sm">Five quick steps to tell us your requirement and preferred visit slot.</p>
+            <p className="text-[#6B7280] mt-2 text-sm">Four quick steps to tell us your requirement and preferred visit slot.</p>
           </div>
           <AIQuestionnaire userId={userId} />
         </div>

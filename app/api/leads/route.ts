@@ -32,13 +32,13 @@ export async function POST(request: Request) {
     if (passError) return NextResponse.json({ error: 'Your request is saved. Please retry to retrieve your pass.' }, { status: 503 })
     return NextResponse.json({
       leadId: lead.id,
-      summary: { Purpose: lead.purpose, 'Purchase timeline': lead.timeline, Funding: lead.loan_status, 'Preferred visit': [lead.urgency_timeline, lead.preferred_visit_date, 'IST · subject to confirmation'].filter(Boolean).join(' · '), Budget: lead.budget || 'To be discussed', Property: lead.project_name || 'To be shortlisted' },
+      summary: { Purpose: lead.purpose, Funding: lead.loan_status, 'Preferred visit': [lead.urgency_timeline, lead.preferred_visit_date, 'IST · subject to confirmation'].filter(Boolean).join(' · '), Budget: lead.budget || 'To be discussed', Property: lead.project_name || 'To be shortlisted' },
       pass: passRecord ? toVipPass(passRecord) : null,
     }, { headers: { 'Cache-Control': 'no-store' } })
   }
   if (existing) return respond(existing)
   const score = calculateScore({
-    timeline: input.timeline || '', urgency_timeline: input.urgency_timeline || '',
+    urgency_timeline: input.urgency_timeline || '',
     loan_status: input.loan_status || '', purpose: input.purpose || '',
   })
   const token = (await cookies()).get('orenzaa_attribution')?.value

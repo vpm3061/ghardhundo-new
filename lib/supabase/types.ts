@@ -50,6 +50,7 @@ export type Property = {
   rera_number: string | null
   description: string | null
   photos: string[] | null
+  photo_metadata?: Record<string, { is_actual_photo?: boolean }> | null
   floor_plan: string | null
   youtube_url: string | null
   video_url?: string | null

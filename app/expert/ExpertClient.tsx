@@ -4,8 +4,9 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import toast from 'react-hot-toast'
 import { createClient } from '@/lib/supabase/client'
-import RazorpayButton from '@/components/RazorpayButton'
-import { PAYMENTS_ENABLED } from '@/lib/billing'
+import ExpertWorkspace, { ExpertEarnings, type Workspace } from '@/components/ExpertWorkspace'
+import PhotoLabelEditor from '@/components/PhotoLabelEditor'
+
 import StatusCard from '@/components/StatusCard'
 import DealerAuditDashboard from '@/components/DealerAuditDashboard'
 import type { Property } from '@/lib/supabase/types'
@@ -48,17 +49,12 @@ type Props = {
   activePlan: string | null
   planExpiry: string | null
   analytics: Analytics
+  workspace: Workspace
   audit: DealerAudit
 }
 
-const TABS = ['My Listings', 'My Leads', 'Analytics', 'Dealer Audit', 'Upgrade'] as const
+const TABS = ['My Listings', 'My Leads', 'Performance Score', 'Dealer Audit'] as const
 type Tab = typeof TABS[number]
-
-const TIER_BADGE: Record<string, { label: string; className: string }> = {
-  HOT:  { label: 'HOT 🔥',  className: 'bg-red-50 text-red-600' },
-  WARM: { label: 'WARM 🌡️', className: 'bg-orange-50 text-orange-600' },
-  COLD: { label: 'COLD ❄️',  className: 'bg-blue-50 text-blue-600' },
-}
 
 const fmt = (n: number) =>
   n >= 1e7 ? `₹${(n / 1e7).toFixed(1)}Cr` : n >= 1e5 ? `₹${(n / 1e5).toFixed(0)}L` : `₹${n.toLocaleString()}`
@@ -66,7 +62,7 @@ const fmt = (n: number) =>
 export default function ExpertClient({
   userId, fullName, email, phone, whatsappNumber, avatarUrl, verificationStatus,
   city, experienceYears, reraNumber,
-  properties, leads, isSubscribed, activePlan, planExpiry, analytics, audit,
+  properties, analytics, audit, workspace,
 }: Props) {
   const router = useRouter()
   const [authLoading, setAuthLoading] = useState(true)
@@ -114,14 +110,11 @@ export default function ExpertClient({
     router.refresh()
   }
 
-  const FREE_LIMIT = 5
-  const PRO_LIMIT = 20
-  const listingLimit = isSubscribed ? PRO_LIMIT : FREE_LIMIT
-  const overLimit = PAYMENTS_ENABLED && properties.length >= listingLimit
   const initials = (fullName || email).slice(0, 1).toUpperCase()
 
   return (
     <div>
+      <ExpertEarnings deals={workspace.deals} />
       {/* Profile card */}
       <div className="bg-gradient-to-r from-orange-50 to-amber-50 border border-orange-200 rounded-2xl p-5 mb-6">
         <div className="flex items-center gap-4">
@@ -191,7 +184,7 @@ export default function ExpertClient({
 
       {/* Tab bar */}
       <div className="flex gap-1 bg-[#F5F5F4] rounded-xl p-1 mb-6 overflow-x-auto">
-        {TABS.filter(t => PAYMENTS_ENABLED || t !== 'Upgrade').map(t => (
+        {TABS.map(t => (
           <button
             key={t}
             onClick={() => setTab(t)}
@@ -210,9 +203,9 @@ export default function ExpertClient({
         <div>
           <div className="flex items-center justify-between mb-4">
             <p className="text-sm text-[#6B7280]">
-              {properties.length} / {PAYMENTS_ENABLED ? listingLimit : '∞'} listings used
+              {properties.length} listings
             </p>
-            {!overLimit && (
+            {(
               <Link
                 href="/list-property?new=1"
                 className="px-4 py-2 rounded-xl text-sm font-700 text-white transition-all"
@@ -222,23 +215,6 @@ export default function ExpertClient({
               </Link>
             )}
           </div>
-
-          {overLimit && (
-            <div className="mb-4 p-4 rounded-xl bg-orange-50 border border-orange-200 text-sm">
-              <p className="font-700 text-[#FB923C] mb-1">
-                {isSubscribed ? 'Pro plan limit reached (20 listings)' : 'Free plan limit reached (5 listings)'}
-              </p>
-              <p className="text-[#6B7280]">
-                {isSubscribed ? 'Contact support to raise your limit.' : 'Upgrade to Pro to add up to 20 listings.'}
-              </p>
-              {!isSubscribed && (
-                <button onClick={() => setTab('Upgrade')}
-                  className="mt-2 text-[#FB923C] font-700 underline text-xs">
-                  View Upgrade →
-                </button>
-              )}
-            </div>
-          )}
 
           {properties.length === 0 ? (
             <div className="text-center py-16 text-[#9CA3AF]">
@@ -278,6 +254,7 @@ export default function ExpertClient({
                       {deletingId === p.id ? 'Deleting…' : 'Delete'}
                     </button>
                   </div>
+                  <PhotoLabelEditor propertyId={p.id} photos={p.photos || []} />
                 </div>
               ))}
             </div>
@@ -285,54 +262,12 @@ export default function ExpertClient({
         </div>
       )}
 
-      {/* My Leads */}
-      {tab === 'My Leads' && (
-        <div>
-          <div className="mb-4 rounded-xl border border-orange-200 bg-orange-50 p-4 text-sm text-slate-700">
-            Buyer identities stay protected. Coordinate all contact and visits through the VIP ticket.
-          </div>
+      {tab === 'My Leads' && <ExpertWorkspace leads={workspace.leads} />}
 
-          {leads.length === 0 ? (
-            <div className="text-center py-16 text-[#9CA3AF]">
-              <div className="text-4xl mb-3">📋</div>
-              <p className="font-600">No leads yet</p>
-              <p className="text-sm mt-1">Leads will appear here when buyers enquire about your listings.</p>
-            </div>
-          ) : (
-            <div className="flex flex-col gap-3">
-              {leads.map(lead => {
-                const badge = lead.tier ? TIER_BADGE[lead.tier] : null
-                return (
-                  <div key={lead.id} className="bg-white border border-[#E5E7EB] rounded-xl px-5 py-4">
-                    <div className="flex items-center justify-between gap-4 mb-1">
-                      <div className="flex items-center gap-2">
-                        <p className="font-700 text-[#111827] text-sm">{lead.buyer_label}</p>
-                        {badge && (
-                          <span className={`text-xs px-2 py-0.5 rounded-full font-700 ${badge.className}`}>{badge.label}</span>
-                        )}
-                      </div>
-                      <p className="text-xs text-[#9CA3AF]">
-                        {new Date(lead.created_at).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })}
-                      </p>
-                    </div>
-                    {lead.propertyTitle && (
-                      <p className="text-xs text-[#6B7280] mb-1">Enquired: {lead.propertyTitle}</p>
-                    )}
-                    <p className="text-sm" style={{ color: '#374151' }}>{lead.phoneMasked}</p>
-                    {lead.message && (
-                      <p className="text-xs text-[#9CA3AF] mt-1 truncate">{lead.message}</p>
-                    )}
-                  </div>
-                )
-              })}
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* Analytics */}
-      {tab === 'Analytics' && (
+      {/* Performance */}
+      {tab === 'Performance Score' && (
         <div>
+          <p className="mb-4 rounded-xl bg-orange-50 p-4 text-sm">Performance Score: <strong>{audit.properties.length ? Math.round(audit.properties.reduce((sum,p)=>sum+p.audit_score,0)/audit.properties.length) : 0}/100</strong> · Based on listing completeness and visit outcomes. Full breakdown in Dealer Audit.</p>
           <div className="grid grid-cols-2 gap-3 mb-4">
             <div className="bg-white border border-[#E5E7EB] rounded-2xl p-4">
               <p className="text-xs font-600 text-[#6B7280] mb-1">👁️ Views this month</p>
@@ -359,60 +294,6 @@ export default function ExpertClient({
       )}
 
       {tab === 'Dealer Audit' && <DealerAuditDashboard audit={audit} />}
-
-      {/* Upgrade */}
-      {PAYMENTS_ENABLED && tab === 'Upgrade' && (
-        <div>
-          {isSubscribed ? (
-            <div className="bg-green-50 border border-green-200 rounded-2xl p-6 mb-6">
-              <div className="flex items-center gap-3 mb-2">
-                <span className="text-2xl">✅</span>
-                <div>
-                  <p className="font-700 text-[#111827]">Active: {activePlan} Plan</p>
-                  {planExpiry && (
-                    <p className="text-sm text-[#6B7280]">
-                      Expires: {new Date(planExpiry).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}
-                    </p>
-                  )}
-                </div>
-              </div>
-              <p className="text-sm text-[#6B7280]">Full lead access enabled. Up to 20 listings.</p>
-            </div>
-          ) : (
-            <div className="mb-6 p-5 rounded-2xl bg-orange-50 border border-orange-200">
-              <p className="font-700 text-[#111827] mb-1">Current plan: Basic (₹49 paid)</p>
-              <p className="text-sm text-[#6B7280]">Upgrade to Pro to unlock phone numbers and add up to 20 listings.</p>
-            </div>
-          )}
-
-          {!isSubscribed && (
-            <div className="bg-[#FB923C] rounded-2xl p-6 flex flex-col relative overflow-hidden mb-6">
-              <div className="text-xs font-700 uppercase tracking-wider mb-3 text-orange-100">Pro Plan</div>
-              <div className="font-heading text-3xl font-800 mb-0.5 text-white">₹499</div>
-              <div className="text-xs mb-5 text-orange-200">/month</div>
-              <ul className="flex flex-col gap-2 text-sm text-orange-100 mb-6">
-                {['20 listings', 'Lead phone reveal', 'Priority in search'].map(f => (
-                  <li key={f} className="flex items-center gap-2">
-                    <span className="text-white">✓</span> {f}
-                  </li>
-                ))}
-              </ul>
-              <RazorpayButton plan="expert-pro" role="expert" amount={499} label="Upgrade to Pro ₹499/mo"
-                className="block w-full text-center py-2.5 rounded-xl text-sm font-700 transition-all cursor-pointer bg-white text-[#FB923C] hover:bg-orange-50" />
-            </div>
-          )}
-
-          <div className="border border-[#E5E7EB] rounded-2xl p-5">
-            <h3 className="font-bold mb-2" style={{ color: '#111827' }}>📢 Advertise on Orenzaa</h3>
-            <p className="text-sm text-[#6B7280] mb-4">
-              Featured listing ya banner ad ke liye apply karo — 10,000+ buyers tak pahuncho
-            </p>
-            <a href="/advertise" className="block w-full py-3 bg-[#111827] text-white text-center rounded-xl font-semibold">
-              Apply for Banner Ad →
-            </a>
-          </div>
-        </div>
-      )}
 
     </div>
   )

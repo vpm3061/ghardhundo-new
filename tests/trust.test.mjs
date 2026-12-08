@@ -7,6 +7,7 @@ const base = { name: 'Test Buyer', phone: '9876543210', request_id: 'efefefef-12
 
 test('visit date validation uses India calendar and rejects impossible and past dates', () => {
   assert.equal(indiaToday(now), '2026-10-21')
+  assert.equal(validateLead(base, now).timeline, null)
   assert.equal(validateLead(base, now).phone, '+919876543210')
   const general = validateLead({ ...base, property_id: null }, now)
   assert.equal(general.visit_date, null)
@@ -37,7 +38,7 @@ test('WhatsApp sharing includes persisted pass details without buyer phone numbe
 })
 
 test('VIP requests still require consent, purpose and an appropriate visit window', () => {
-  for (const patch of [{ disclaimer_accepted: false }, { purpose: '' }, { urgency_timeline: '' }, { timeline: 'Immediate (Within 1 Month)' }, { loan_status: 'Need Loan Help' }, { urgency_timeline: 'This Sunday (11 AM)' }]) {
+  for (const patch of [{ disclaimer_accepted: false }, { purpose: '' }, { urgency_timeline: '' }, { loan_status: 'Need Loan Help' }, { urgency_timeline: 'This Sunday (11 AM)' }]) {
     assert.throws(() => validateLead({ ...base, ...patch }, now))
   }
   assert.throws(() => validateLead({ ...base, visit_date: '2026-10-25', urgency_timeline: 'today_tomorrow' }, now))

@@ -1,4 +1,4 @@
-import { PURPOSES, TIMELINES, FUNDING, REQUIREMENT_BUDGETS, visitSlots } from './requirements'
+import { PURPOSES, FUNDING, REQUIREMENT_BUDGETS, visitSlots } from './requirements'
 export type VipPass = {
   id: string
   name: string
@@ -46,9 +46,8 @@ export function validateLead(input: unknown, now = new Date()) {
   if (propertyId && !uuid.test(propertyId)) throw new Error('Invalid property')
   if (referrerId && !uuid.test(referrerId)) throw new Error('Invalid referral')
   if (data.disclaimer_accepted !== true) throw new Error('Please accept the contact consent and buyer safety notice')
-  const purpose = text('purpose'), timeline = text('timeline'), funding = text('loan_status'), slot = text('urgency_timeline')
+  const purpose = text('purpose'), funding = text('loan_status'), slot = text('urgency_timeline')
   if (!PURPOSES.includes(purpose as typeof PURPOSES[number])) throw new Error('Choose one of the three purposes')
-  if (!TIMELINES.includes(timeline as typeof TIMELINES[number])) throw new Error('Choose a purchase timeline')
   if (!FUNDING.includes(funding as typeof FUNDING[number])) throw new Error('Choose a funding option')
   const chosen = visitSlots(now).find(s => s.label === slot)
   if (!chosen || text('visit_date') !== chosen.date) throw new Error('Your visit options have changed. Go back and choose a current visit slot.')
@@ -57,7 +56,7 @@ export function validateLead(input: unknown, now = new Date()) {
   return {
     name, phone, request_id: requestId, property_id: propertyId, referrer_id: referrerId,
     visit_date: propertyId ? chosen.date : null, preferred_visit_date: chosen.date, whatsapp_consent: false,
-    budget, bhk: null, timeline, loan_status: funding, purpose, urgency_timeline: slot, city: text('city'),
+    budget, bhk: null, timeline: null, loan_status: funding, purpose, urgency_timeline: slot, city: text('city'),
   }
 
 }

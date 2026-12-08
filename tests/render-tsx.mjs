@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url'
 import ts from 'typescript'
 registerHooks({
   resolve(specifier,context,nextResolve) {
+    if(specifier==='next/navigation') return nextResolve('next/navigation.js',context)
     if(specifier.startsWith('@/')) {
       const base=new URL('../'+specifier.slice(2),import.meta.url)
       for(const suffix of ['.ts','.tsx']) if(existsSync(fileURLToPath(base)+suffix)) return nextResolve(base.href+suffix,context)
