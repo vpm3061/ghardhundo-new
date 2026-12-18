@@ -3,8 +3,9 @@ import {cookies} from 'next/headers'
 import Razorpay from 'razorpay'
 import {createHmac} from 'node:crypto'
 export async function POST(req:Request){
+ let verifying=false
  try{
- if(req.headers.get('origin')!==new URL(req.url).origin)throw Error('Invalid origin')
+ if(req.headers.get('origin')!==new URL(req.url).origin)return Response.json({error:'Refresh the page and try again.'},{status:403})
  const b=await req.json(),db=await createClient()
  if(b.action==='enquire'){
  const {error}=await db.rpc('marketplace',{op:'enquire',b:{...b,token:(await cookies()).get('orenzaa_attribution')?.value}})
@@ -13,12 +14,13 @@ export async function POST(req:Request){
  }
  const {data:{user}}=await db.auth.getUser()
  if(!user)return Response.json({error:'Sign in to continue'},{status:401})
+ verifying=b.action!=='order'
  const key=process.env.RAZORPAY_KEY_ID?.trim(),secret=process.env.RAZORPAY_KEY_SECRET?.trim()
  if(!key||!secret||!process.env.MARKET_SIGNING_KEY)throw Error()
  const api=new Razorpay({key_id:key,key_secret:secret})
  if(b.action==='order'){
  const amount=b.product==='boost'?299:b.product==='agreement'?799:b.product==='recharge'?Number(b.amount):0
- if(!Number.isInteger(amount)||amount<1||amount>100000)throw Error()
+ if(!Number.isInteger(amount)||amount<1||amount>100000)return Response.json({error:'Enter a whole amount between ₹1 and ₹1,00,000.'},{status:400})
  const {data:blocked,error}=await db.rpc('marketplace',{op:'blocked'})
  if(error||blocked)throw Error()
  if(b.product==='boost'){
@@ -35,5 +37,9 @@ export async function POST(req:Request){
  const {error}=await db.rpc('marketplace',{op:'payment',b:{payment,order:id,id:o.notes.property||null,product:o.notes.product,amount:Number(p.amount)/100,secret:process.env.MARKET_SIGNING_KEY.trim()}})
  if(error)throw Error()
  return Response.json({ok:true})
- }catch{return Response.json({error:'Unable to confirm checkout. If charged, keep your payment reference and retry verification.'},{status:400})}
+ }catch(error){
+ const status=(error as {statusCode?:number})?.statusCode
+ console.error('Razorpay checkout',verifying?'verification':'order',status===401?'authentication failed':status||'unavailable')
+ return Response.json({error:verifying?'Payment verification is pending. Keep your payment reference and do not pay again.':'Checkout could not start. No payment was taken by this attempt. Please try later.'},{status:503})
+ }
 }

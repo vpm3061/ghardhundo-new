@@ -32,7 +32,7 @@ export default function Dashboard({mode,nav,stats,children}:{mode:Mode,nav:Retur
  return <div className="min-h-screen bg-[#F4F6FA] text-[#0F172A]">
  <header className="sticky top-0 z-40 bg-[#0F172A] text-white shadow-md">
  <div className="mx-auto flex h-16 max-w-6xl items-center gap-2 px-3 sm:gap-5 sm:px-6">
- <Link href="/" className="text-sm font-black tracking-wider sm:text-xl">OREN<span className="text-amber-400">ZAA</span></Link>
+ <Link href="/" className="min-w-0 rounded-lg bg-white px-2 py-1"><img src="/orenzaa-brand.svg" alt="Orenzaa — REAL ESTATE AND PROPTECH" width={270} height={64} className="h-auto w-28 max-w-full object-contain sm:w-48"/></Link>
  <span className="rounded-full bg-amber-300 px-2 py-1 text-[9px] font-bold uppercase tracking-wide text-slate-950 sm:px-4 sm:text-xs">{badges[mode]}</span>
  <Link className="ml-auto hidden text-sm sm:block" href="/properties">Browse properties</Link>
  <button className="ml-auto rounded-lg border border-slate-600 px-2 py-2 text-xs sm:ml-0 sm:px-4" onClick={logout}>Sign out</button>

@@ -18,6 +18,8 @@ export function CaptureStore({code}:{code:string}){
 export function Checkout({product,id,label,amount,onPaid}:{product:string,id?:string,label:string,amount?:number,onPaid?:()=>void}){
  const [note,set]=useState(''),[busy,lock]=useState(false),[paid,finish]=useState(false)
  const key='checkout:'+product+':'+(id||'')
+ const [retry,setRetry]=useState(false)
+ useEffect(()=>{try{setRetry(!!sessionStorage.getItem(key))}catch{}},[key])
  async function post(body:Fields){
  const res=await fetch('/api/market',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
  if(res.status===401){location.assign('/login?redirect='+encodeURIComponent(location.pathname));throw Error('Sign in to continue')}
@@ -26,7 +28,7 @@ export function Checkout({product,id,label,amount,onPaid}:{product:string,id?:st
  return data
  }
  async function verify(result:Fields){
- try{sessionStorage.setItem(key,JSON.stringify(result));await post(result);sessionStorage.removeItem(key);finish(product!=='recharge');set('Payment confirmed.');onPaid?.()}
+ try{sessionStorage.setItem(key,JSON.stringify(result));setRetry(true);await post(result);sessionStorage.removeItem(key);setRetry(false);finish(product!=='recharge');set('Payment confirmed.');onPaid?.()}
  catch{set('Payment pending verification. Click again to verify without paying again. Reference '+result.razorpay_payment_id)}
  finally{lock(false)}
  }
@@ -41,7 +43,7 @@ export function Checkout({product,id,label,amount,onPaid}:{product:string,id?:st
  new Gateway({...order,name:'Orenzaa',handler:verify,modal:{ondismiss:()=>lock(false)}}).open()
  }catch(e){set((e as Error).message);lock(false)}
  }
- return <div><button type="button" className={button} disabled={busy||paid} onClick={start}>{busy?'Processing…':label}</button><p role="status">{note}</p></div>
+ return <div><button type="button" className={button} disabled={busy||paid} onClick={start}>{busy?'Processing…':retry?'Retry verification':label}</button><p role="status">{note}</p></div>
 }
 
 type Item={id:string,uid:string,kind:string,state:string,amount:number,created:string,body:Record<string,string>}
