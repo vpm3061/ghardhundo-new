@@ -1,4 +1,5 @@
 'use client'
+import toast from 'react-hot-toast'
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
@@ -35,8 +36,9 @@ export default function AdminLeadAlerts() {
     if (error) { setError('Could not acknowledge alert. Please retry.'); return }
     setAlerts(items => items.filter(item => item.id !== id))
   }
+  useEffect(()=>{if(alerts.length)toast('New enquiries · '+alerts.length,{id:'admin-leads',duration:3000})},[alerts.length])
   if (!alerts.length && !error) return null
-  return <section aria-label="New lead notifications" aria-live="polite" className="mb-5 rounded-xl border border-orange-200 bg-orange-50 p-4">
+  return <section aria-label="New lead notifications" aria-live="polite" className="mb-5 rounded-xl border border-slate-200 bg-white p-4">
     <h2 className="font-semibold text-slate-800">New enquiries</h2>
     {error && <p className="text-sm text-red-700">{error}</p>}
     {alerts.map(alert => <div key={alert.id} className="mt-2 flex items-center justify-between gap-3 text-sm">

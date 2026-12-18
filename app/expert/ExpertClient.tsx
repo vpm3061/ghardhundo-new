@@ -1,4 +1,6 @@
 'use client'
+import {useContext} from 'react'
+import {Section,Panel} from '@/components/Dashboard'
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
@@ -66,7 +68,7 @@ export default function ExpertClient({
 }: Props) {
   const router = useRouter()
   const [authLoading, setAuthLoading] = useState(true)
-  const [tab, setTab] = useState<Tab>('My Listings')
+  const active=useContext(Section),tab=active==='Listings'?'My Listings':active==='Leads'?'My Leads':active
   const [verifStatus, setVerifStatus] = useState(verificationStatus)
   const [verifApplying, setVerifApplying] = useState(false)
   const [deletingId, setDeletingId] = useState<string | null>(null)
@@ -114,8 +116,8 @@ export default function ExpertClient({
 
   return (
     <div>
-      <ExpertEarnings deals={workspace.deals} />
-      {/* Profile card */}
+      <Panel name="Wallet"><ExpertEarnings deals={workspace.deals} /></Panel>
+      <Panel name="Profile">
       <div className="bg-gradient-to-r from-orange-50 to-amber-50 border border-orange-200 rounded-2xl p-5 mb-6">
         <div className="flex items-center gap-4">
           <label className="cursor-pointer relative group shrink-0">
@@ -182,23 +184,7 @@ export default function ExpertClient({
         </div>
       </div>
 
-      {/* Tab bar */}
-      <div className="flex gap-1 bg-[#F5F5F4] rounded-xl p-1 mb-6 overflow-x-auto">
-        {TABS.map(t => (
-          <button
-            key={t}
-            onClick={() => setTab(t)}
-            className="flex-shrink-0 px-4 py-2 rounded-lg text-sm font-600 transition-all whitespace-nowrap"
-            style={tab === t
-              ? { background: 'white', color: '#111827', boxShadow: '0 1px 4px rgba(0,0,0,0.08)' }
-              : { color: '#6B7280' }}
-          >
-            {t}
-          </button>
-        ))}
-      </div>
-
-      {/* My Listings */}
+      </Panel>
       {tab === 'My Listings' && (
         <div>
           <div className="flex items-center justify-between mb-4">
@@ -265,7 +251,7 @@ export default function ExpertClient({
       {tab === 'My Leads' && <ExpertWorkspace leads={workspace.leads} />}
 
       {/* Performance */}
-      {tab === 'Performance Score' && (
+      {tab === 'Profile' && (
         <div>
           <p className="mb-4 rounded-xl bg-orange-50 p-4 text-sm">Performance Score: <strong>{audit.properties.length ? Math.round(audit.properties.reduce((sum,p)=>sum+p.audit_score,0)/audit.properties.length) : 0}/100</strong> · Based on listing completeness and visit outcomes. Full breakdown in Dealer Audit.</p>
           <div className="grid grid-cols-2 gap-3 mb-4">
@@ -293,7 +279,7 @@ export default function ExpertClient({
         </div>
       )}
 
-      {tab === 'Dealer Audit' && <DealerAuditDashboard audit={audit} />}
+      {tab === 'Profile' && <DealerAuditDashboard audit={audit} />}
 
     </div>
   )

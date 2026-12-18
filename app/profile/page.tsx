@@ -46,11 +46,7 @@ export default async function ProfilePage() {
 
   return (
     <>
-      <Navbar />
-      <main className="max-w-lg mx-auto px-4 sm:px-6 py-8 pb-28 md:pb-12">
-<Market mode="customer"/>
-        <Link href="/visits" className="mb-4 block underline">Past visit requests</Link>
-        <ProfileClient
+      <Market mode="customer" saved={savedProperties.length} enquiries={enquiriesTyped.length}><ProfileClient
           userId={user.id}
           email={user.email || ''}
           fullName={profile?.full_name || null}
@@ -62,8 +58,7 @@ export default async function ProfilePage() {
           enquiries={enquiriesTyped}
           savedProperties={savedProperties}
         />
-      </main>
-      <MobileNav />
+      </Market>
     </>
   )
 }

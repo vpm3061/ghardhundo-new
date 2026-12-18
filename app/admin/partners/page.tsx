@@ -43,7 +43,7 @@ export default async function AdminPartnersPage() {
           <p className="text-sm text-[#6B7280] mt-1">{(portal as AdminPartnerData).partners.length} portal partners · {applications.length} legacy applications</p>
         </div>
         <PartnerReview data={portal as AdminPartnerData}/>
-        <details className="mt-8"><summary className="cursor-pointer font-semibold">Legacy partner applications</summary><AdminPartnersClient applications={applications} /></details>
+        <section className="mt-8"><h3 className="mb-3 font-bold">Legacy partner applications</h3><AdminPartnersClient applications={applications} /></section>
       </main>
     </>
   )

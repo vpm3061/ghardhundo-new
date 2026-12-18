@@ -1,38 +1,11 @@
 ﻿'use client'
 import PropertyLocationFields from '@/components/PropertyLocationFields'
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import toast from 'react-hot-toast'
 import { createClient } from '@/lib/supabase/client'
 import PhotoUpload from '@/components/PhotoUpload'
-import RazorpayButton from '@/components/RazorpayButton'
-import { PAYMENTS_ENABLED } from '@/lib/billing'
-import { REGISTRATION_CITIES } from '@/lib/registration-cities'
 import PillarFields from '@/components/wizard/PillarFields'
 import { BLANK_WIZARD_FORM, type WizardForm, type Persona, type PropertyPillar } from '@/components/wizard/types'
-
-const EXPERIENCE_OPTIONS = ['0-1 year', '1-3 years', '3-5 years', '5-10 years', '10+ years']
-const SPECIALIZATIONS = ['Luxury Residential', 'Approved Gated Plots', 'Prime Commercial', 'Institutional Assets', 'All types']
-
-type RegForm = {
-  full_name: string
-  phone: string
-  whatsapp_number: string
-  city: string
-  experience_years: string
-  property_specialization: string[]
-  rera_number: string
-}
-
-const BLANK_REG_FORM: RegForm = {
-  full_name: '',
-  phone: '',
-  whatsapp_number: '',
-  city: '',
-  experience_years: '',
-  property_specialization: [],
-  rera_number: '',
-}
 
 const PROPERTY_TYPES: { id: PropertyPillar; icon: string; label: string }[] = [
   { id: 'residential', icon: '🏠', label: 'Luxury Residential' },
@@ -48,31 +21,16 @@ type Props = {
   initialStep?: number
 }
 
-type Step = 0 | 'register' | 1 | 2
+type Step = 1 | 2
 
 export default function ListPropertyWizard({ userId, initialRole, expertRegistered, initialStep }: Props) {
   const router = useRouter()
-  const alreadyAuthorized = !!initialRole || expertRegistered
-  const [step, setStep] = useState<Step>((initialStep as Step | undefined) ?? (alreadyAuthorized ? 1 : 0))
+  const [step, setStep] = useState<Step>((initialStep as Step | undefined) ?? 1)
   const [persona] = useState<Persona>(initialRole ?? 'expert')
   const [pillar, setPillar] = useState<PropertyPillar | null>(null)
   const [form, setForm] = useState<WizardForm>(BLANK_WIZARD_FORM)
   const [saving, setSaving] = useState(false)
   const [msg, setMsg] = useState('')
-
-  const [userEmail, setUserEmail] = useState('')
-  const [regForm, setRegForm] = useState<RegForm>(BLANK_REG_FORM)
-  const [regSaving, setRegSaving] = useState(false)
-  const [regSuccess, setRegSuccess] = useState(false)
-
-  useEffect(() => {
-    const supabase = createClient()
-    supabase.auth.getUser().then(({ data: { user } }) => {
-      if (!user) return
-      setUserEmail(user.email || '')
-      setRegForm(f => ({ ...f, full_name: user.user_metadata?.full_name || f.full_name }))
-    })
-  }, [])
 
   const setF = (k: keyof WizardForm, v: unknown) => setForm(p => ({ ...p, [k]: v }))
   const toggleArr = (k: 'bhk' | 'amenities', val: string) =>
@@ -171,57 +129,6 @@ export default function ListPropertyWizard({ userId, initialRole, expertRegister
     return supabase.from('properties').insert(buildPayload()).select('id').single()
   }
 
-  const toggleSpecialization = (val: string) =>
-    setRegForm(f => ({
-      ...f,
-      property_specialization: f.property_specialization.includes(val)
-        ? f.property_specialization.filter(x => x !== val)
-        : [...f.property_specialization, val],
-    }))
-
-  const handleRegister = async (e: React.FormEvent) => {
-    e.preventDefault()
-    if (!regForm.full_name.trim() || !regForm.phone.trim() || !regForm.city.trim()) {
-      toast.error('Please enter your name, phone number and city.')
-      return
-    }
-    setRegSaving(true)
-    const supabase = createClient()
-    const { data: { user } } = await supabase.auth.getUser()
-    if (!user) { setRegSaving(false); return }
-
-    const { error } = await supabase.from('profiles').update({
-      full_name: regForm.full_name,
-      phone: regForm.phone,
-      whatsapp_number: regForm.whatsapp_number || regForm.phone,
-      city: regForm.city.trim(),
-      experience_years: regForm.experience_years || null,
-      property_specialization: regForm.property_specialization.length > 0 ? regForm.property_specialization : null,
-      rera_number: regForm.rera_number || null,
-      role: 'expert',
-      expert_registered: true,
-      profile_complete: true,
-    }).eq('id', user.id).select('id').single()
-
-    if (error) { toast.error('Error: ' + error.message); setRegSaving(false); return }
-
-    await fetch('/api/notify-expert-registration', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        name: regForm.full_name,
-        phone: regForm.phone,
-        email: user.email,
-        city: regForm.city.trim(),
-      }),
-    }).catch(() => {})
-
-    toast.success('Welcome to Orenzaa! 🎉')
-    setRegSaving(false)
-    setRegSuccess(true)
-    setTimeout(() => router.push('/expert'), 2000)
-  }
-
   const handleSubmit = async () => {
     const err = validateForm()
     if (err) { setMsg(err); return }
@@ -251,7 +158,7 @@ export default function ListPropertyWizard({ userId, initialRole, expertRegister
     router.push(persona === 'builder' ? '/builder?welcome=1' : '/expert?welcome=1')
   }
 
-  const STEP_ORDER: Step[] = [0, 'register', 1, 2]
+  const STEP_ORDER: Step[] = [1, 2]
   const stepPos = STEP_ORDER.indexOf(step)
 
   return (
@@ -264,151 +171,7 @@ export default function ListPropertyWizard({ userId, initialRole, expertRegister
         ))}
       </div>
 
-      {/* STEP 0 — payment gate (only reached when not already an authorized expert/builder) */}
-      {step === 0 && (
-        <div>
-          <h1 className="font-heading text-2xl sm:text-3xl font-800 text-center mb-2" style={{ color: '#111827' }}>
-            List Your Property
-          </h1>
-          <p className="text-center text-sm mb-8" style={{ color: '#6B7280' }}>Become a Property Expert on Orenzaa</p>
-          <div className="max-w-sm mx-auto glass p-6" style={{ border: '2px solid rgba(251,146,60,0.4)', background: 'rgba(251,146,60,0.04)' }}>
-            <div className="text-4xl mb-3">🤝</div>
-            <h2 className="font-heading text-xl font-800 mb-2" style={{ color: '#111827' }}>Property Expert</h2>
-            <ul className="text-sm space-y-1.5 mb-5" style={{ color: '#6B7280' }}>
-              <li>✅ {PAYMENTS_ENABLED ? '₹49 one-time — lifetime access' : 'Free registration — no payment needed'}</li>
-              <li>✅ {PAYMENTS_ENABLED ? '5 free property listings' : 'Unlimited free property listings for now'}</li>
-              <li>✅ AI-scored buyer leads HOT🔥 WARM🌡️ COLD❄️</li>
-              <li>✅ WhatsApp Status Card for each property</li>
-              <li>✅ Orenzaa Verified Expert badge</li>
-              <li>✅ WhatsApp alerts on new leads</li>
-              <li>✅ Expert dashboard with analytics</li>
-            </ul>
-            {PAYMENTS_ENABLED ? <RazorpayButton
-              amount={49}
-              plan="expert-registration"
-              role="expert"
-              label="Pay ₹49 & Start Listing →"
-              onVerified={() => setStep('register')}
-              redirectTo={false}
-              className="btn-accent w-full"
-            /> : (
-              <button type="button" onClick={() => setStep('register')} className="btn-accent w-full">
-                Start Listing for Free →
-              </button>
-            )}
-          </div>
-        </div>
-      )}
 
-      {/* STEP 'register' — post-payment expert registration form */}
-      {step === 'register' && (
-        <div className="max-w-md mx-auto">
-          {regSuccess ? (
-            <div className="text-center py-12">
-              <div className="text-5xl mb-3">🎉</div>
-              <h1 className="text-2xl font-bold text-[#111827]">Welcome to Orenzaa!</h1>
-              <p className="text-[#6B7280] mt-1">Taking you to your dashboard…</p>
-            </div>
-          ) : (
-            <>
-              <div className="text-center mb-6">
-                <div className="text-5xl mb-3">✅</div>
-                <h1 className="text-2xl font-bold text-[#111827]">{PAYMENTS_ENABLED ? 'Payment Successful!' : 'Register for Free'}</h1>
-                <p className="text-[#6B7280] mt-1">Add your details to complete registration.</p>
-              </div>
-
-              <form onSubmit={handleRegister} className="bg-white border border-[#E5E7EB] rounded-2xl p-6 space-y-4">
-                <div>
-                  <label className="text-sm font-medium text-[#374151] block mb-1">Email</label>
-                  <input type="email" value={userEmail} disabled
-                    className="w-full border border-[#E5E7EB] rounded-xl px-4 py-3 text-sm bg-gray-50 text-gray-400" />
-                </div>
-
-                <div>
-                  <label className="text-sm font-medium text-[#374151] block mb-1">Full Name *</label>
-                  <input type="text" value={regForm.full_name}
-                    onChange={e => setRegForm(f => ({ ...f, full_name: e.target.value }))}
-                    placeholder="Your full name" suppressHydrationWarning
-                    className="w-full border border-[#E5E7EB] rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-[#FB923C]" />
-                </div>
-
-                <div>
-                  <label className="text-sm font-medium text-[#374151] block mb-1">Phone Number *</label>
-                  <input type="tel" value={regForm.phone}
-                    onChange={e => setRegForm(f => ({ ...f, phone: e.target.value }))}
-                    placeholder="9876543210" suppressHydrationWarning
-                    className="w-full border border-[#E5E7EB] rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-[#FB923C]" />
-                </div>
-
-                <div>
-                  <label className="text-sm font-medium text-[#374151] block mb-1">WhatsApp Number</label>
-                  <input type="tel" value={regForm.whatsapp_number}
-                    onChange={e => setRegForm(f => ({ ...f, whatsapp_number: e.target.value }))}
-                    placeholder="Leave blank if the same as your phone number" suppressHydrationWarning
-                    className="w-full border border-[#E5E7EB] rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-[#FB923C]" />
-                  <p className="text-xs text-[#9CA3AF] mt-1">Lead alerts will be sent to this number.</p>
-                </div>
-
-                <div>
-                  <label htmlFor="registration-city" className="text-sm font-medium text-[#374151] block mb-1">City / Town *</label>
-                  <input id="registration-city" list="registration-cities" type="text" required maxLength={120}
-                    autoComplete="address-level2" placeholder="Search your city or town" value={regForm.city}
-                    aria-describedby="registration-city-help"
-                    onChange={e => setRegForm(f => ({ ...f, city: e.target.value }))} suppressHydrationWarning
-                    className="w-full border border-[#E5E7EB] rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-[#FB923C]" />
-                  <datalist id="registration-cities">
-                    {REGISTRATION_CITIES.map(city => <option key={city.value} value={city.value} label={city.label} />)}
-                  </datalist>
-                  <p id="registration-city-help" className="mt-1 text-xs text-[#6B7280]">Enter your city or town anywhere in India. Suggestions are optional.</p>
-                </div>
-
-                <div>
-                  <label className="text-sm font-medium text-[#374151] block mb-1">Experience in Real Estate</label>
-                  <select value={regForm.experience_years}
-                    onChange={e => setRegForm(f => ({ ...f, experience_years: e.target.value }))} suppressHydrationWarning
-                    className="w-full border border-[#E5E7EB] rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-[#FB923C]">
-                    <option value="">Select experience</option>
-                    {EXPERIENCE_OPTIONS.map(e => <option key={e} value={e}>{e}</option>)}
-                  </select>
-                </div>
-
-                <div>
-                  <label className="text-sm font-medium text-[#374151] block mb-2">I deal in (select all that apply)</label>
-                  <div className="flex flex-wrap gap-2">
-                    {SPECIALIZATIONS.map(s => (
-                      <button key={s} type="button" onClick={() => toggleSpecialization(s)} suppressHydrationWarning
-                        className={`px-3 py-1.5 rounded-full text-xs border transition-all ${
-                          regForm.property_specialization.includes(s)
-                            ? 'bg-orange-100 text-orange-600 border-orange-400'
-                            : 'bg-gray-50 text-gray-500 border-gray-200'
-                        }`}>
-                        {s}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <div>
-                  <label className="text-sm font-medium text-[#374151] block mb-1">
-                    RERA Number <span className="text-[#9CA3AF] font-normal">(optional)</span>
-                  </label>
-                  <input type="text" value={regForm.rera_number}
-                    onChange={e => setRegForm(f => ({ ...f, rera_number: e.target.value }))}
-                    placeholder="Adds verified badge to your profile" suppressHydrationWarning
-                    className="w-full border border-[#E5E7EB] rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-[#FB923C]" />
-                </div>
-
-                <button type="submit" disabled={regSaving} suppressHydrationWarning
-                  className="w-full py-4 bg-[#FB923C] hover:bg-[#F59E0B] text-white font-bold rounded-xl disabled:opacity-50 text-base">
-                  {regSaving ? 'Setting up your account...' : 'Complete Registration & Go to Dashboard →'}
-                </button>
-              </form>
-            </>
-          )}
-        </div>
-      )}
-
-      {/* STEP 1 — property type */}
       {step === 1 && (
         <div>
           <h1 className="font-heading text-2xl font-800 text-center mb-2" style={{ color: '#111827' }}>What are you listing?</h1>
@@ -422,15 +185,8 @@ export default function ListPropertyWizard({ userId, initialRole, expertRegister
                 <div className="text-sm font-700" style={{ color: '#111827' }}>{t.label}</div>
               </div>
             ))}
-          </div>
-          {!alreadyAuthorized && (
-            <button onClick={() => setStep(0)} suppressHydrationWarning
-              className="mt-6 text-sm" style={{ color: '#6B7280' }}>← Back</button>
-          )}
-        </div>
+          </div></div>
       )}
-
-      {/* STEP 2 — form + submit (payment already done, if it was needed) */}
       {step === 2 && pillar && (
         <div className="glass p-5 flex flex-col gap-4">
           <h2 className="border-b border-slate-200 pb-2 text-sm font-bold text-slate-800">1. Property name and location</h2>

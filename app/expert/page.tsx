@@ -27,7 +27,7 @@ export default async function ExpertPage() {
   const isRegisteredExpert = gateProfile?.expert_registered === true
 
   if (!gateError && !isRegisteredExpert) {
-    redirect('/list-property')
+    redirect('/onboarding?role=expert')
   }
 
   const [{ data: profile }, { data: properties }, { data: subData }] = await Promise.all([
@@ -86,21 +86,7 @@ export default async function ExpertPage() {
 
   return (
     <>
-      <Navbar />
-      <main className="max-w-5xl mx-auto px-4 sm:px-6 py-8 pb-28 md:pb-12">
-<Market mode="expert"/>
-        <div className="mb-6">
-          <div className="text-xs font-700 uppercase tracking-wider mb-1" style={{ color: '#FB923C' }}>
-            Expert Dashboard
-          </div>
-          <h1 className="font-heading text-3xl font-800" style={{ color: '#111827' }}>
-            {profile?.full_name || 'Property Expert'}
-          </h1>
-          <p className="text-sm" style={{ color: '#6B7280' }}>{profile?.email}</p>
-          {gateProfile?.is_partner && gateProfile.partner_id && <p className="mt-3 rounded-xl bg-orange-50 p-3 text-sm text-orange-800">Partner ID: <strong>{gateProfile.partner_id}</strong> · Property WhatsApp shares automatically include your referral link.</p>}
-        </div>
-
-        <><StatusRefresh/><ExpertClient
+      <Market mode="expert"><><StatusRefresh/><ExpertClient
           userId={user.id}
           fullName={profile?.full_name || null}
           email={profile?.email || user.email || ''}
@@ -120,8 +106,7 @@ export default async function ExpertPage() {
           audit={audit}
           workspace={workspace || {leads: [], deals: []}}
         /></>
-      </main>
-      <MobileNav />
+      </Market>
     </>
   )
 }

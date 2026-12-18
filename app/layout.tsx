@@ -70,8 +70,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {children}
         <Footer />
         <Toaster
-          position="top-center"
-          toastOptions={{
+          position="top-right"
+          toastOptions={{duration:3000,
             style: {
               background: '#FFFFFF',
               color: '#111827',

@@ -43,7 +43,8 @@ export default async function ListPropertyPage({
   }
 
   const isBuilder = profile?.role === 'builder'
-  const isAuthorizedExpert = profile?.expert_registered === true || profile?.is_partner === true
+  const isAuthorizedExpert = profile?.expert_registered === true
+  if (!isBuilder && !profile?.expert_registered) redirect('/onboarding?role=expert')
   const initialRole = isBuilder ? 'builder' : isAuthorizedExpert ? 'expert' : null
 
   if (isBuilder && isNew !== '1') {

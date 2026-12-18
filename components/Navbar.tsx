@@ -17,14 +17,14 @@ export default function Navbar() {
   const router = useRouter()
   const [menuOpen, setMenuOpen] = useState(false)
   const [user, setUser] = useState<{ id: string; email?: string } | null>(null)
-  const [profile, setProfile] = useState<{ role: string; expert_registered: boolean; is_partner:boolean; avatar_url: string | null; full_name: string | null } | null>(null)
+  const [profile, setProfile] = useState<{ signup_role:string|null; role: string; expert_registered: boolean; is_partner:boolean; avatar_url: string | null; full_name: string | null } | null>(null)
 
   useEffect(() => {
     const supabase = createClient()
     supabase.auth.getUser().then(({ data: { user } }) => {
       if (!user) return
       setUser(user)
-      supabase.from('profiles').select('role, expert_registered, is_partner, avatar_url, full_name')
+      supabase.from('profiles').select('signup_role, role, expert_registered, is_partner, avatar_url, full_name')
         .eq('id', user.id).single()
         .then(({ data }) => setProfile(data))
     })
@@ -38,9 +38,9 @@ export default function Navbar() {
   }
 
   const isAdmin = user?.email === 'tellitorg1@gmail.com'
-  const isExpert = profile?.expert_registered === true
-  const dashboardHref = isAdmin ? '/admin' : isExpert ? '/expert' : profile?.is_partner ? '/partner' : '/profile'
-  const dashboardLabel = isAdmin ? 'Admin' : isExpert ? 'My Dashboard' : profile?.is_partner ? 'Partner Portal' : 'Profile'
+  const selected=profile?.signup_role
+  const dashboardHref=isAdmin?'/admin':selected==='partner'?'/partner':selected==='customer'?'/profile':selected==='owner'||selected==='builder'?'/owner':profile?.expert_registered?'/expert':profile?.is_partner?'/partner':profile?.role==='builder'?'/owner':'/profile'
+  const dashboardLabel=isAdmin?'Admin':'My Dashboard'
 
   return (
     <nav className="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-[#E5E7EB] shadow-sm">
@@ -116,7 +116,7 @@ export default function Navbar() {
                 className="text-sm text-[#374151] hover:text-[#111827] transition-colors px-3 py-2 rounded-lg hover:bg-[#FAFAF9]">
                 Sign in
               </Link>
-              <Link href="/login"
+              <Link href="/onboarding"
                 className="px-4 py-2 bg-[#FB923C] hover:bg-[#F59E0B] text-white rounded-lg font-semibold text-sm transition-all">
                 Get Started
               </Link>
@@ -181,7 +181,7 @@ export default function Navbar() {
               </button>
             </>
           ) : (
-            <Link href="/login" onClick={() => setMenuOpen(false)}
+            <Link href="/onboarding" onClick={() => setMenuOpen(false)}
               className="mt-2 px-4 py-3 rounded-xl text-sm text-center bg-[#FB923C] text-white font-semibold">
               Get Started
             </Link>

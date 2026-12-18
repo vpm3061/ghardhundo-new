@@ -17,5 +17,6 @@ export default async function PartnerPage({searchParams}:{searchParams:Promise<{
   db.from('properties').select('*').eq('is_active',true).order('is_featured',{ascending:false}).order('created_at',{ascending:false})
  ])
  if(error||propertyError)throw new Error('Unable to load partner portal. Please retry.')
- return <><Navbar/><main className="mx-auto max-w-6xl px-4 py-8 pb-28"><h1 className="text-3xl font-bold text-slate-900">Orenzaa Partner Portal</h1><p className="mt-2 mb-6 text-slate-600">Share published properties. Track your referrals and confirmed rewards in one place.</p><PartnerClient portal={portal as PartnerPortal} profile={profile} properties={(properties||[]).filter(isPartnerShareable).map(p=>hideOwnerContact(p as Property))} kycSetup={setup==='kyc'}/></main><MobileNav/></>
+ if(!portal?.member||!portal.partnerId)redirect('/onboarding?role=partner')
+ return <><PartnerClient portal={portal as PartnerPortal} profile={profile} properties={(properties||[]).filter(isPartnerShareable).map(p=>hideOwnerContact(p as Property))} kycSetup={setup==='kyc'}/></>
 }

@@ -13,11 +13,10 @@ test('public property share is immediately available without referral tags',()=>
  assert.match(html,/wa.me/)
  assert.doesNotMatch(html,/ref%3D|aria-disabled|Copy Promo/)
 })
-test('onboarding has six city choices, six backgrounds and no blocking KYC',()=>{
+test('partner registration uses the common form without blocking KYC',()=>{
  const html=render({portal:{member:null,partnerId:null,leads:[],kyc:null},profile:null,properties:[]})
- for(const s of ['Full Name','Phone Number','WhatsApp Number','Same as Phone','Gonda','Gorakhpur','Delhi-NCR','Homemaker / Community Connector','Social Club / Kitty Group Lead','CA / Finance / Banker','Join &amp; Get Partner ID',PAYOUT_POLICY])assert.ok(html.includes(s),s)
- assert.equal((html.match(/type="radio"/g)||[]).length,6)
- assert.doesNotMatch(html,/PAN Number|Account Number|Purchase Timeline|commission rate/i)
+ assert.ok(html.includes('/onboarding?role=partner'))
+ assert.doesNotMatch(html,/<form|PAN Number|Account Number|Purchase Timeline|commission rate/i)
 })
 test('optional onboarding KYC can be skipped and includes an optional Aadhaar field',()=>{
  const html=render({kycSetup:true,portal:{member:{full_name:'Partner'},partnerId:'ORZ-LKO-1042',kyc:null,leads:[]},properties:[]})

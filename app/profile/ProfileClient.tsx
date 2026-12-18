@@ -1,4 +1,6 @@
 'use client'
+import {useContext} from 'react'
+import {Section,Panel} from '@/components/Dashboard'
 import PhotoBadge from '@/components/PhotoBadge'
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
@@ -39,7 +41,7 @@ export default function ProfileClient({
   userId, email, fullName, phone, whatsappNumber, avatarUrl, role, verificationStatus, enquiries, savedProperties,
 }: Props) {
   const router = useRouter()
-  const [tab, setTab] = useState<Tab>('enquiries')
+  const tab=useContext(Section).toLowerCase()
   const [isPending, start] = useTransition()
   const [editMode, setEditMode] = useState(false)
   const [editForm, setEditForm] = useState({
@@ -71,7 +73,7 @@ export default function ProfileClient({
 
   return (
     <div className="flex flex-col gap-5">
-      {/* Profile header */}
+      <Panel name="Profile">
       <div className="bg-white border border-[#E5E7EB] rounded-2xl p-6">
         <div className="flex items-center gap-4">
           {avatarUrl ? (
@@ -107,22 +109,7 @@ export default function ProfileClient({
         </div>
       </div>
 
-      {/* Tab bar */}
-      <div className="flex gap-1 overflow-x-auto pb-0.5">
-        {TABS.map(t => (
-          <button key={t.id} onClick={() => setTab(t.id)} suppressHydrationWarning
-            className="shrink-0 px-3 py-2 rounded-xl text-xs font-600 transition-all"
-            style={{
-              background: tab === t.id ? 'rgba(251,146,60,0.08)' : 'rgba(0,0,0,0.03)',
-              border: `1px solid ${tab === t.id ? 'rgba(251,146,60,0.35)' : 'rgba(0,0,0,0.05)'}`,
-              color: tab === t.id ? '#FB923C' : '#6B7280',
-            }}>
-            {t.label}
-          </button>
-        ))}
-      </div>
-
-      {/* ── ENQUIRIES ── */}
+      </Panel>
       {tab === 'enquiries' && (
         <div className="flex flex-col gap-2">
           {enquiries.length === 0 ? (
