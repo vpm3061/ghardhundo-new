@@ -22,6 +22,7 @@ export default function ExpertReview({experts}:{experts:Expert[]}){
    const result=await createClient().rpc('admin_experts',{target:expert.id,operation})
    if(result.error)throw result.error
    toast.success(operation==='remove'?'Expert access deleted':operation==='restore'?'Expert access restored':'Verification updated')
+   window.dispatchEvent(new Event('orenzaa:experts-changed'))
    router.refresh()
   }catch(e){setError((e as Error).message||'Unable to update this account.')}
   finally{setBusy(false)}

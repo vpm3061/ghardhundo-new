@@ -48,7 +48,7 @@ export function Checkout({product,id,label,amount,onPaid}:{product:string,id?:st
 
 type Item={id:string,uid:string,kind:string,state:string,amount:number,created:string,body:Record<string,string>}
 type Listing={id:string,title:string,listing_type:string,is_active:boolean,media_review_status:string,city:string}
-type Snapshot={balance:number,reward:number,rows:Item[],rates:Record<string,number>,users:{id:string,name:string,blocked:boolean,role:string,partner:string,kyc:string}[],leads:{id:string,title:string,city:string,state:string,tier:string,category:string,budget:string,phone:string,unlocks:number,partner:string}[]}
+type Snapshot={balance:number,reward:number,rows:Item[],rates:Record<string,number>,users:{accountState:"registered"|"pending"|"removed",id:string,name:string,blocked:boolean,role:string,partner:string,kyc:string}[],leads:{id:string,title:string,city:string,state:string,tier:string,category:string,budget:string,phone:string,unlocks:number,partner:string}[]}
 function Tip({row}:{row:Item}){
  const video=row.body.video?.match(/^https:\/\/(?:www\.)?(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|shorts\/|embed\/))([\w-]{11})/)?.[1]
  return <article className={panel}><p>{row.body.title}</p>{video&&<iframe title={row.body.title} loading="lazy" className="aspect-video w-full" src={'https://www.youtube-nocookie.com/embed/'+video} allowFullScreen/>}</article>
@@ -70,9 +70,12 @@ export default function Market({mode,code,children,saved=0,enquiries=0}:{mode:Mo
  const [data,save]=useState<Snapshot>(),[items,list]=useState<Listing[]>([]),[note,set]=useState(''),[amount,change]=useState(500),[photos,upload]=useState<string[]>([]),[boost,offer]=useState(''),[busy,lock]=useState(false)
  const dialog=useRef<HTMLDialogElement>(null)
  const admin=mode==='admin',expert=mode==='expert',partner=mode==='partner',owner=mode==='owner'
+ const revision=useRef(0)
  const refresh=useCallback(async()=>{
+ const request=++revision.current
  const db=createClient()
  const res=await db.rpc('marketplace',{op:'view'})
+ if(request!==revision.current)return
  if(res.error){save(undefined);set(res.error.message);return}
  save(res.data)
  if(admin||expert||owner){
@@ -80,11 +83,25 @@ export default function Market({mode,code,children,saved=0,enquiries=0}:{mode:Mo
  if(owner)q=q.eq('created_by',(await db.auth.getUser()).data.user?.id)
  if(expert)q=q.eq('is_active',true).eq('media_review_status','approved').in('listing_type',['owner','builder'])
  const result=await q
+ if(request!==revision.current)return
  if(result.error)set(result.error.message)
  list(result.data||[])
  }
  },[admin,expert,owner])
- useEffect(()=>{void refresh();const timer=setInterval(()=>{if(!document.hidden)void refresh()},30000);return()=>clearInterval(timer)},[refresh])
+ useEffect(()=>{
+  const reload=()=>{if(!document.hidden)void refresh()}
+  void refresh()
+  const timer=setInterval(reload,30000)
+  if(admin){
+   window.addEventListener('orenzaa:experts-changed',reload)
+   document.addEventListener('visibilitychange',reload)
+  }
+  return ()=>{
+   clearInterval(timer)
+   window.removeEventListener('orenzaa:experts-changed',reload)
+   document.removeEventListener('visibilitychange',reload)
+  }
+ },[refresh,admin])
  async function run(op:string,b:object){
  if(busy)return
  lock(true)
@@ -106,7 +123,10 @@ export default function Market({mode,code,children,saved=0,enquiries=0}:{mode:Mo
  const orders=data.rows.filter(r=>['credit','payment','withdraw','unlock'].includes(r.kind)&&(mode!=='customer'||r.body.product==='agreement'))
  const steps=['pending','approved','scheduled','visited','closed']
  const leads=data.leads.filter(l=>!partner||l.partner===code)
- const stats:[string,number|string][]=admin?[['Accounts',data.users?.length||0],['New leads',leads.filter(l=>l.state==='pending').length],['Live listings',items.filter(p=>p.is_active).length]]:owner?[['Listings',items.length],['Published',items.filter(p=>p.is_active).length],['In review',items.filter(p=>p.media_review_status==='pending').length]]:partner?[['Wallet balance',money(data.reward)],['Referrals',leads.length],['Deals closed',leads.filter(l=>l.state==='closed').length]]:expert?[['Wallet balance',money(data.balance)],['Available leads',leads.filter(l=>l.state==='approved'&&!l.phone&&l.unlocks<3).length],['Unlocked',leads.filter(l=>l.phone).length]]:[['Saved listings',saved],['Enquiries',enquiries],['Agreements',orders.length]]
+ const accounts=(data.users||[]).filter(u=>u.accountState!=='removed')
+ const pending=accounts.filter(u=>u.accountState==='pending').length
+ const removed=(data.users?.length||0)-accounts.length
+ const stats:[string,number|string][]=admin?[['Accounts',accounts.length],['New leads',leads.filter(l=>l.state==='pending').length],['Live listings',items.filter(p=>p.is_active).length]]:owner?[['Listings',items.length],['Published',items.filter(p=>p.is_active).length],['In review',items.filter(p=>p.media_review_status==='pending').length]]:partner?[['Wallet balance',money(data.reward)],['Referrals',leads.length],['Deals closed',leads.filter(l=>l.state==='closed').length]]:expert?[['Wallet balance',money(data.balance)],['Available leads',leads.filter(l=>l.state==='approved'&&!l.phone&&l.unlocks<3).length],['Unlocked',leads.filter(l=>l.phone).length]]:[['Saved listings',saved],['Enquiries',enquiries],['Agreements',orders.length]]
  return <Dashboard mode={mode} nav={nav} stats={stats}>
  {admin&&<nav className="flex flex-wrap gap-2">{(tab==='Tools'?[['Banners','banners'],['LinkedIn Posts','social']]:tab==='People'?[['Properties','properties'],['Experts','experts'],['Partners','partners']]:tab==='Leads'?[['Visit requests','leads']]:tab==='Ledger'?[['Deals & settlements','deals']]:[]).map(([name,href])=><Link key={href} className={button} href={'/admin/'+href}>{name}</Link>)}</nav>}
  {(!admin||nav.sub||tab==='Overview')&&children}
@@ -121,7 +141,7 @@ export default function Market({mode,code,children,saved=0,enquiries=0}:{mode:Mo
  {partner&&tab==="Share"&&<><div className={panel}><h2 className="text-lg font-bold">My storefront</h2><Link href={url} className="block break-all underline">{url}</Link><div className="flex flex-wrap gap-2"><a className={button+" !bg-emerald-700"} href={'https://wa.me/?text='+encodeURIComponent(url)}>Share catalogue</a><button className={button} onClick={()=>navigator.share?navigator.share({url}).catch(()=>{}):navigator.clipboard.writeText(url).then(()=>set('Copied'))}>Share or copy link</button><Link className={button} href="/owner">Submit Owner Property</Link></div></div></>}{partner&&tab==="Learning"&&<><section className={panel}><h2 className="text-lg font-bold">Learning &amp; Tips</h2>{data.rows.filter(r=>r.kind==='tip').map(r=><Tip key={r.id} row={r}/>)}</section></>}
  {(expert||partner)&&tab==="Wallet"&&<div className={panel}><h2 className="text-lg font-bold">Wallet · {money(partner?data.reward:data.balance)}</h2>{partner?form('Request withdrawal',<input type="number" required name="amount" min="500" placeholder="₹500 minimum"/>,{},'withdraw'):<><input type="number" min="1" value={amount} aria-label="Recharge amount" onChange={e=>change(+e.target.value)}/><Checkout label={'Top up '+money(amount)} product="recharge" amount={amount} onPaid={refresh}/></>}</div>}
 
- {admin&&tab==="People"&&<><section className={panel}><h2 className="text-lg font-bold">Users &amp; KYC · {data.users?.length}</h2>{data.users?.map(u=><article key={u.id} className={panel}><strong>{u.name} · {u.role} {u.partner}</strong><p>{u.kyc}</p><div className="flex flex-wrap gap-2">{action(u.blocked?'Unblock':'Block account',{action:'block',id:u.id,blocked:!u.blocked})}{u.kyc!=='verified'&&action('Verify profile',{action:'verify',id:u.id})}</div>{u.partner&&form('Credit confirmed reward',cash,{action:'credit',id:u.id})}</article>)}</section></>}
+ {admin&&tab==="People"&&<><section className={panel}><h2 className="text-lg font-bold">Users &amp; KYC · {accounts.length}</h2><p>{accounts.length-pending} with a role · {pending} pending onboarding · <Link href="/admin/experts" className="underline">{removed} deleted expert accounts excluded</Link></p>{accounts.map(u=><article key={u.id} className={panel}><strong>{u.name} · {u.accountState==='pending'?'Pending onboarding':u.role} {u.partner}</strong><p>{u.kyc}</p><div className="flex flex-wrap gap-2">{action(u.blocked?'Unblock':'Block account',{action:'block',id:u.id,blocked:!u.blocked})}{u.kyc!=='verified'&&action('Verify profile',{action:'verify',id:u.id})}</div>{u.partner&&form('Credit confirmed reward',cash,{action:'credit',id:u.id})}</article>)}</section></>}
  {admin&&tab==="Tools"&&<> <section className={panel}><h2 className="text-lg font-bold">Lead prices &amp; partner updates</h2>{form('Set price',<><select name="category">{['Rent','Sale','Luxury'].map(v=><option key={v}>{v}</option>)}</select><select name="tier"><option>HOT</option><option>WARM</option><option>COLD</option></select>{cash}</>,{action:'rate'})}
  <p>{Object.entries(data.rates||{}).map(([k,v])=>k+' '+money(v)).join(' · ')}</p>
  {form('Publish tip',<><input required name="title" placeholder="Learning tip"/><input type="url" name="video" placeholder="Optional YouTube URL"/></>,{action:'tip'})}
