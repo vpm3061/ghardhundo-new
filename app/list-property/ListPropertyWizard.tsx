@@ -134,13 +134,6 @@ export default function ListPropertyWizard({ userId, initialRole, expertRegister
     if (err) { setMsg(err); return }
     setMsg('')
     setSaving(true)
-    if (persona === 'builder') {
-      await fetch('/api/set-role', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ role: 'builder' }),
-      })
-    }
     const { data: inserted, error } = await insertProperty()
     setSaving(false)
     if (error) { setMsg(error.message); return }

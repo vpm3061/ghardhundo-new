@@ -12,12 +12,15 @@ export default function AccountForm({signup=false}:{signup?:boolean}){
  const params=useSearchParams()
  const requested=params.get('redirect')||''
  const [role,choose]=useState(params.get('role')||({'/owner':'owner','/partner':'partner','/expert':'expert'} as Record<string,string>)[requested]||'')
+ const [removed,setRemoved]=useState(false)
  const [builder,toggle]=useState(false),[pending,wait]=useState(false),[sent,confirm]=useState(false)
  const [account,load]=useState<{email:string,name:string,mobile:string}|null>()
  useEffect(()=>{createClient().auth.getUser().then(async({data:{user}})=>{
  if(!user){load(null);return}
  const {data}=await createClient().from('profiles').select('full_name,whatsapp_number,phone,signup_role').eq('id',user.id).maybeSingle()
  if(!signup){location.assign(await accountHome(createClient(),user,safeReturnPath(requested,location.origin)));return}
+ const removal=await createClient().rpc('my_expert_removed')
+ if(removal.data){setRemoved(true);choose(current=>current==='expert'?'':current)}
  load({email:user.email||'',name:data?.full_name||'',mobile:(data?.whatsapp_number||data?.phone||'').replace(/^\+91/,'')})
  })},[signup,requested])
  async function submit(e:React.FormEvent<HTMLFormElement>){
@@ -31,10 +34,10 @@ export default function AccountForm({signup=false}:{signup?:boolean}){
  if(error)throw error
  location.assign(data);return
  }
- const {data,error}=signup?await db.auth.signUp({email,password,options:{data:{full_name:fields.name,onboarding:form},emailRedirectTo:location.origin+'/auth/callback'}}):await db.auth.signInWithPassword({email,password})
+ const {data,error}=signup?await db.auth.signUp({email,password,options:{data:{full_name:fields.name,onboarding:form},emailRedirectTo:location.origin+'/auth/callback?signup=email'}}):await db.auth.signInWithPassword({email,password})
  if(error)throw error
  if(!data.session||!data.user){confirm(true);return}
- location.assign(await accountHome(db,data.user,signup?null:safeReturnPath(requested,location.origin)))
+ location.assign(await accountHome(db,data.user,signup?null:safeReturnPath(requested,location.origin),signup))
  }catch(err){toast.error((err as Error).message)}finally{wait(false)}
  }
  const field=(label:string,name:string,type='text',value='',required=true)=><label className="block">{label}<input className="mt-1" name={name} type={type} defaultValue={value} required={required} maxLength={name==='mobile'?10:128} minLength={name==='password'&&signup?8:name==='name'?2:undefined} pattern={name==='mobile'?'[6-9][0-9]{9}':undefined} placeholder={name==='mobile'?'10-digit Indian number':undefined} autoComplete={type==='password'?signup?'new-password':'current-password':name}/></label>
@@ -45,13 +48,13 @@ export default function AccountForm({signup=false}:{signup?:boolean}){
  {account===undefined?<p>Checking your session…</p>:<>
  {signup&&<div className="grid gap-3 sm:grid-cols-2">{field('Full Name','name','text',account?.name)}{field('WhatsApp Mobile Number','mobile','tel',account?.mobile)}</div>}
  {account?<p>Signed in as {account.email}</p>:<>{field('Email','email','email')}{field(signup?'Password (8+ characters)':'Password','password','password')}</>}
- {signup&&<><label className="block">Select Your Role<select required value={role} onChange={e=>{choose(e.target.value);toggle(false)}}><option value="">Choose a role</option><option value="partner">Seller Partner</option><option value="expert">Property Expert / Dealer</option><option value="owner">Owner / Builder</option><option value="customer">Customer</option></select></label>
+ {signup&&<>{account&&<p className="text-slate-600">Choose your role and complete the form to open your dashboard. Browsing properties does not assign a role.</p>}{removed&&<p className="rounded-xl bg-slate-100 p-3">Your expert access was removed. Only an administrator can restore it. You can choose another role below.</p>}<label className="block">Select Your Role<select required value={role} onChange={e=>{choose(e.target.value);toggle(false)}}><option value="">Choose a role</option><option value="partner">Seller Partner</option><option disabled={removed} value="expert">Property Expert / Dealer</option><option value="owner">Owner / Builder</option><option value="customer">Customer</option></select></label>
  {role==='partner'&&<><label className="block">Profession<select required name="profession" defaultValue=""><option value="">Choose a profession</option>{['Retired Officer','Banker','CA','Loan Agent','Homemaker','Other'].map(v=><option key={v}>{v}</option>)}</select></label>{field('City','city')}<label className="block text-xs leading-5"><input type="checkbox" required name="terms"/> {PARTNER_TERMS} <Link href="/privacy" target="_blank" className="underline">Privacy Policy</Link></label></>}
  {role==='expert'&&<>{field('Agency Name','business')}{field('Operating Locations','locations')}{field('RERA ID (optional)','registration','text','',false)}</>}
  {role==='owner'&&<><div className="flex gap-2">{['Individual Owner','Builder'].map((v,i)=><button type="button" key={v} aria-pressed={builder===!!i} onClick={()=>toggle(!!i)} className={'flex-1 rounded-xl p-3 '+(builder===!!i?'bg-amber-300':'bg-slate-100')}>{v}</button>)}</div>{builder&&<>{field('Company Name','business')}{field('RERA ID','registration')}</>}</>}
  </>}
- <button disabled={pending} className="w-full rounded-xl bg-slate-900 p-3 font-bold text-white">{pending?'Please wait…':signup?account?'Open dashboard':'Create account':'Sign in'}</button>
- {!account&&<><button type="button" className="w-full rounded-xl border p-3" onClick={async()=>{const dest=signup?'/onboarding'+next:requested;const {error}=await createClient().auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+'/auth/callback?redirect='+encodeURIComponent(dest)}});if(error)toast.error(error.message)}}>Continue with Google</button>
+ <button disabled={pending} className="w-full rounded-xl bg-slate-900 p-3 font-bold text-white">{pending?'Please wait…':signup?account?'Save role and open dashboard':'Create account':'Sign in'}</button>
+ {!account&&<><button type="button" className="w-full rounded-xl border p-3" onClick={async()=>{const dest=signup?(requested||({expert:'/expert',partner:'/partner',owner:'/owner'} as Record<string,string>)[role]||'/onboarding'):requested;const {error}=await createClient().auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+'/auth/callback?redirect='+encodeURIComponent(dest)}});if(error)toast.error(error.message)}}>Continue with Google</button>
  <Link className="block text-center underline" href={(signup?'/login':'/onboarding')+next}>{signup?'Already registered? Sign in':'Create an account'}</Link></>}
  </>}
  </form>}</div></main>

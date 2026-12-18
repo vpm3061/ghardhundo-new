@@ -21,13 +21,13 @@ export default async function ProfilePage() {
     { data: enquiries },
     { data: savedRaw },
   ] = await Promise.all([
-    supabase.from('profiles').select('full_name, email, phone, whatsapp_number, avatar_url, role, verification_status, expert_registered').eq('id', user.id).single(),
+    supabase.from('profiles').select('full_name, email, phone, whatsapp_number, avatar_url, role, verification_status, signup_role, expert_registered').eq('id', user.id).single(),
     supabase.from('leads').select('id, name, status, created_at, vip_pass_id, visit_date, project_name, properties(title)').eq('user_id', user.id).order('created_at', { ascending: false }).limit(10),
     supabase.from('saved_properties').select('property_id, properties(*)').eq('user_id', user.id).order('created_at', { ascending: false }),
   ])
 
   if (user?.email === 'tellitorg1@gmail.com') redirect('/admin')
-  if (profile?.expert_registered === true) redirect('/expert')
+  if (profile?.expert_registered === true && profile.signup_role!=='customer') redirect('/expert')
 
   const enquiriesTyped = (enquiries || []).map(e => ({
     id: e.id as string,

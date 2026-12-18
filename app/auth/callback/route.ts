@@ -17,7 +17,7 @@ export async function GET(request: Request) {
 
       if (user) {
         const returnPath=safeReturnPath(requestUrl.searchParams.get('redirect'),origin)
-        return NextResponse.redirect(new URL(await accountHome(supabase,user,returnPath),origin))
+        return NextResponse.redirect(new URL(await accountHome(supabase,user,returnPath,requestUrl.searchParams.get("signup")==="email"),origin))
       }
     }
   }

@@ -1,4 +1,5 @@
 'use client'
+import {dashboardFor} from '@/lib/account-home'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
@@ -38,9 +39,8 @@ export default function Navbar() {
   }
 
   const isAdmin = user?.email === 'tellitorg1@gmail.com'
-  const selected=profile?.signup_role
-  const dashboardHref=isAdmin?'/admin':selected==='partner'?'/partner':selected==='customer'?'/profile':selected==='owner'||selected==='builder'?'/owner':profile?.expert_registered?'/expert':profile?.is_partner?'/partner':profile?.role==='builder'?'/owner':'/profile'
-  const dashboardLabel=isAdmin?'Admin':'My Dashboard'
+  const dashboardHref=isAdmin?'/admin':profile?dashboardFor(profile):'/onboarding'
+  const dashboardLabel=isAdmin?'Admin':dashboardHref==='/onboarding'?'Complete profile':'My Dashboard'
 
   return (
     <nav className="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-[#E5E7EB] shadow-sm">
