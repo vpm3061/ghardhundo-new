@@ -91,7 +91,7 @@ export default function ListPropertyWizard({ userId, initialRole, expertRegister
     if (usesMonthlyRent ? !form.monthly_rent : !form.price_min) return 'Please enter a price.'
     if (usesMonthlyRent && pillar === 'land') return 'Land and plot listings are sale-only'
     if (!usesMonthlyRent && Number(form.price_min) < 5000000) return 'Sale listings must start at ₹50 Lakhs'
-    if (usesMonthlyRent && Number(form.monthly_rent) < 50000) return 'Luxury and high-value leases must be at least ₹50,000 per month'
+    if (usesMonthlyRent && Number(form.monthly_rent) < 25000) return 'Luxury and high-value leases must be at least ₹25,000 per month'
     if (!usesMonthlyRent && (!form.stamp_duty_estimate || !form.legal_fees_estimate)) return 'Please enter stamp duty and legal fee estimates (enter 0 if none).'
     if (form.photos.length < 2 || form.photos.length > 4) return 'Please upload 2 to 4 original property photos.'
     if (!form.owner_contact.trim()) return 'Please enter a contact number.'
@@ -125,7 +125,7 @@ export default function ListPropertyWizard({ userId, initialRole, expertRegister
     listing_type: persona,
     created_by: userId,
     listed_by: userId,
-    is_active: true,
+    is_active: false,
     is_featured: false,
     bhk: form.bhk.length > 0 ? form.bhk : null,
     floor_number: form.floor_number ? parseInt(form.floor_number) : null,

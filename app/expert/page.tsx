@@ -1,3 +1,4 @@
+import Market from '@/components/Market'
 import StatusRefresh from '@/components/StatusRefresh'
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
@@ -87,6 +88,7 @@ export default async function ExpertPage() {
     <>
       <Navbar />
       <main className="max-w-5xl mx-auto px-4 sm:px-6 py-8 pb-28 md:pb-12">
+<Market mode="expert"/>
         <div className="mb-6">
           <div className="text-xs font-700 uppercase tracking-wider mb-1" style={{ color: '#FB923C' }}>
             Expert Dashboard

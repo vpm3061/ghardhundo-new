@@ -18,7 +18,7 @@ type TypeOption = typeof TYPE_OPTIONS[number]['id']
 
 const BHK_OPTIONS = ['3', '4']
 const STATUS_OPTIONS = ['Ready to Move', 'Under Construction', 'New Launch'] as const
-const BUDGET_OPTIONS = [
+const SALE_OPTIONS = [
   { label: '₹50L–₹1Cr', min: 5000000, max: 10000000 },
   { label: '₹1Cr–₹5Cr', min: 10000000, max: 50000000 },
   { label: '₹5Cr+', min: 50000000, max: Infinity },
@@ -60,7 +60,7 @@ export default function PropertiesClient({
   initialSearch = '',
   initialBhk = '',
   initialBudget = '',
-  initialBuyer = 'all', initialBuilder = '', initialCity = '', initialType = 'all',
+  initialBuyer = 'all', initialBuilder = '', initialCity = '', initialType = 'all', rental=false,
 }: {
   properties: Property[]
   userId?: string
@@ -68,9 +68,10 @@ export default function PropertiesClient({
   initialSearch?: string
   initialBhk?: string
   initialBudget?: string
-  initialBuilder?: string; initialCity?: string; initialType?: string
+  initialBuilder?: string; initialCity?: string; initialType?: string; rental?:boolean
   initialBuyer?: string
 }) {
+  const BUDGET_OPTIONS = rental ? [{label:'₹25K–₹50K',min:25000,max:50000},{label:'₹50K–₹1L',min:50000,max:100000},{label:'₹1L+',min:100000,max:Infinity}] : SALE_OPTIONS
   const parsedBudget = /^\d+$/.test(initialBudget) && Number(initialBudget) < BUDGET_OPTIONS.length ? Number(initialBudget) : null
   const [f, setF] = useState<Filters>({ ...DEFAULT, builder: builderOptions(initialCity ? [initialCity] : []).includes(initialBuilder) ? initialBuilder : '', cities: initialCity ? [normalizeCity(initialCity)] : [], type: TYPE_OPTIONS.some(t => t.id === initialType) ? initialType as TypeOption : 'all', buyer: BUYER_PERSONAS.some(x => x.id === initialBuyer) ? initialBuyer : 'all', tag: initialTag, search: initialSearch, bhk: ['3', '4'].includes(initialBhk) ? [initialBhk] : [], budget: parsedBudget })
   const [showFilters, setShowFilters] = useState(false)
@@ -118,8 +119,9 @@ export default function PropertiesClient({
       if (f.status.length && !f.status.includes(p.status || '')) return false
       if (f.budget !== null) {
         const { min, max } = BUDGET_OPTIONS[f.budget]
-        if (!matchesBudget(p, min, max)) return false
+        if (rental ? Number(p.monthly_rent)<min||Number(p.monthly_rent)>=max : !matchesBudget(p, min, max)) return false
       }
+      if (!rental && f.budget===null && Number(p.price_min||0)<15000000) return false
       if (f.tag) {
         const propTags = generatePropertyTags(p).map(t => t.replace('#', '').toLowerCase())
         if (!propTags.includes(f.tag.toLowerCase())) return false
@@ -127,8 +129,8 @@ export default function PropertiesClient({
       return true
     })
 
-    if (f.sort === 'price_asc')  list = [...list].sort((a, b) => (a.price_min ?? Infinity) - (b.price_min ?? Infinity))
-    else if (f.sort === 'price_desc') list = [...list].sort((a, b) => (b.price_max ?? b.price_min ?? 0) - (a.price_max ?? a.price_min ?? 0))
+    if (f.sort === 'price_asc')  list = [...list].sort((a, b) => (a.monthly_rent ?? a.price_min ?? Infinity) - (b.monthly_rent ?? b.price_min ?? Infinity))
+    else if (f.sort === 'price_desc') list = [...list].sort((a, b) => (b.price_max ?? b.monthly_rent ?? b.price_min ?? 0) - (a.price_max ?? a.monthly_rent ?? a.price_min ?? 0))
     else if (f.sort === 'newest') list = [...list].sort((a, b) => b.created_at.localeCompare(a.created_at))
     else list = [...list].sort((a, b) => (b.is_featured ? 1 : 0) - (a.is_featured ? 1 : 0))
 

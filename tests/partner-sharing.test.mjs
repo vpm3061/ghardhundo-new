@@ -15,7 +15,7 @@ test('catalogue groups all eligible properties and excludes inactive or rejected
  const text=partnerCataloguePromo([office,{...office,id:'home',title:'Family Home',property_category:'flat'},{...office,title:'Inactive',is_active:false},{...office,title:'Published Unreviewed',orenzaa_verified:false},{...office,title:'Rejected',media_review_status:'rejected'}],partner)
  assert.match(text,/COMMERCIAL[\s\S]*Business Suite[\s\S]*RESIDENTIAL[\s\S]*Family Home/)
  assert.doesNotMatch(text,/Inactive|Rejected/);assert.match(text,/Published Unreviewed/)
- assert.match(text,/https:\/\/www.orenzaa.com\/properties\?ref=ORZ-LKO-1042/)
+ assert.match(text,/https:\/\/www.orenzaa.com\/c\/orz-lko-1042\?ref=ORZ-LKO-1042/)
  assert.ok(text.endsWith(partnerFooter(partner)))
 })
 

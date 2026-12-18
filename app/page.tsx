@@ -2,7 +2,7 @@ import { createClient } from '@/lib/supabase/server'
 import Link from 'next/link'
 import { pageMetadata, SITE_URL, SITE_DESCRIPTION, jsonLd } from '@/lib/seo'
 
-export const metadata = pageMetadata('India’s Most Trusted Platform for Affordable & Luxury Properties', SITE_DESCRIPTION, '/')
+export const metadata = pageMetadata('Curated Luxury Properties & High-Yield Commercial Spaces — Guided Like Family.', SITE_DESCRIPTION, '/')
 import Navbar from '@/components/Navbar'
 import ZeroSpamBadge from '@/components/ZeroSpamBadge'
 import MobileNav from '@/components/MobileNav'
@@ -24,9 +24,14 @@ export default async function HomePage() {
     .from('properties')
     .select('*')
     .eq('is_active', true)
+    .gte('price_min',15000000).or('listing_intent.is.null,listing_intent.eq.sale')
+
     .order('is_featured', { ascending: false })
     .order('created_at', { ascending: false })
-    .limit(6)
+
+  const now=Date.now()
+  const promoted=(p:{featured_until?:string})=>Number(Date.parse(p.featured_until||'')>now)
+  properties?.sort((a,b)=>promoted(b)-promoted(a))
 
   return (
     <>
@@ -48,20 +53,19 @@ export default async function HomePage() {
         <div className="max-w-5xl mx-auto text-center">
           <div className="inline-flex items-center gap-2 bg-orange-50 border border-orange-200 rounded-full px-4 py-1.5 text-sm text-orange-600 font-medium mb-8">
             <span className="w-2 h-2 rounded-full bg-orange-400 animate-pulse" />
-            Verified Premium Properties Starting ₹50 Lakhs+
+            Buy from ₹1.5 Cr · Rent from ₹25,000/month
           </div>
           <h1 className="text-5xl md:text-7xl font-heading font-800 text-[#111827] leading-tight mb-6">
-            India’s Most Trusted Platform<br />
-            <span className="text-[#FB923C]">for Affordable &amp; Luxury Properties</span>
+            Curated Luxury Properties &amp; High-Yield Commercial Spaces <span className="text-orange-500">— Guided Like Family.</span>
           </h1>
           <p className="text-xl text-[#6B7280] max-w-2xl mx-auto mb-10 leading-relaxed">
-            Verified Luxury Apartments, Premium Gated Enclaves &amp; Prime Commercial Spaces — Delivered via Private VIP Site Visit Passes.
+            Compare listings, get a price sheet and request a callback without signing in.
           </p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
             <Link href="/properties" className="px-8 py-4 bg-[#FB923C] hover:bg-[#F59E0B] text-white font-semibold rounded-xl transition-all shadow-lg shadow-orange-200">
               Explore Properties →
             </Link>
-            <Link href="/list-property" className="px-8 py-4 bg-white border border-[#E5E7EB] hover:border-[#FB923C] text-[#374151] font-semibold rounded-xl transition-all">
+            <Link href="/owner" className="px-8 py-4 bg-white border border-[#E5E7EB] hover:border-[#FB923C] text-[#374151] font-semibold rounded-xl transition-all">
               List Your Property
             </Link>
           </div>
@@ -82,7 +86,7 @@ export default async function HomePage() {
           {[
             { num: 'Private', label: 'Buyer Contact Details' },
             { num: 'Clear', label: 'Property Cost Estimates' },
-            { num: 'Saved', label: 'Digital VIP Visit Passes' },
+            { num: 'Saved', label: 'Favourite properties' },
             { num: 'Local', label: 'Property Assistance' },
           ].map(stat => (
             <div key={stat.label}>
@@ -98,8 +102,8 @@ export default async function HomePage() {
         <div className="max-w-2xl mx-auto">
           <div className="text-center mb-8">
             <p className="text-sm font-medium text-[#FB923C] mb-2">Property Requirements</p>
-            <h2 className="text-3xl font-heading font-800 text-[#111827]">Find Your Perfect Home</h2>
-            <p className="text-[#6B7280] mt-2 text-sm">Four quick steps to tell us your requirement and preferred visit slot.</p>
+            <h2 className="text-3xl font-heading font-800 text-[#111827]">Post Property Requirement</h2>
+            <p className="text-[#6B7280] mt-2 text-sm">Tell us what you need in three quick steps.</p>
           </div>
           <AIQuestionnaire userId={userId} />
         </div>
@@ -117,8 +121,8 @@ export default async function HomePage() {
           </div>
           {propertiesError ? <p role="alert">Properties could not be loaded. Please refresh and try again.</p> : properties && properties.length > 0 ? (
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-              {(properties as Property[]).map(raw => {
-                const p = hideOwnerContact(raw)
+              {(properties as Property[]).slice(0,6).map(raw => {
+                const p = hideOwnerContact({...raw,is_featured:raw.is_featured||!!promoted(raw)})
                 return <PropertyCard key={p.id} property={p} userId={userId ?? undefined} />
               })}
             </div>
@@ -140,8 +144,8 @@ export default async function HomePage() {
         </div>
         <div className="max-w-5xl mx-auto grid md:grid-cols-3 gap-8">
           {[
-            { step: '01', icon: '🤖', title: 'Tell us your requirement', desc: 'Choose your purpose, timeline, funding and preferred visit slot.' },
-            { step: '02', icon: '🏠', title: 'Site Visit', desc: 'Book a free site visit. We arrange everything for you.' },
+            { step: '01', icon: '🤖', title: 'Tell us your requirement', desc: 'Choose your timeline and funding, then share your contact details.' },
+            { step: '02', icon: '🏠', title: 'Get a price sheet', desc: 'Request a callback without signing in.' },
             { step: '03', icon: '✅', title: 'Review & Decide', desc: 'Review the property documents and final written quote before you decide.' },
           ].map(item => (
             <div key={item.step} className="bg-white border border-[#E5E7EB] rounded-2xl p-8 hover:border-[#FB923C] hover:shadow-lg transition-all">
@@ -191,8 +195,8 @@ export default async function HomePage() {
                 {[
                   { label: 'Properties', href: '/properties' },
                   { label: 'Trust & Transparency', href: '/trust' },
-                  { label: 'My Visit Passes', href: '/visits' },
-                  { label: 'List Property', href: '/list-property' },
+                  { label: 'Post Property Requirement', href: '/requirement' },{ label:'Online E-Stamp Rent Agreement @ ₹799',href:'/agreement'},
+                  { label: 'List Property', href: '/owner' },
                 ].map(l => (
                   <Link key={l.href} href={l.href} className="block text-gray-400 text-sm hover:text-white transition-colors">{l.label}</Link>
                 ))}
@@ -204,7 +208,7 @@ export default async function HomePage() {
                 {[
                   { label: 'Builder Dashboard', href: '/builder' },
                   { label: 'Expert Dashboard', href: '/expert' },
-                  { label: 'List Property', href: '/list-property' },
+                  { label: 'List Property', href: '/owner' },
                 ].map(l => (
                   <Link key={l.href} href={l.href} className="block text-gray-400 text-sm hover:text-white transition-colors">{l.label}</Link>
                 ))}

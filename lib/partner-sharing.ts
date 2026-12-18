@@ -15,5 +15,5 @@ export function partnerCataloguePromo(properties:Property[],partner:Partner){
  const active=properties.filter(isPartnerShareable)
  const commercial=(p:Property)=>p.property_pillar==='commercial'||p.property_pillar==='institutional'||p.property_category==='commercial'||p.plot_type==='Commercial'
  const groups=[['COMMERCIAL',active.filter(commercial)],['RESIDENTIAL',active.filter(p=>!commercial(p)&&p.property_pillar!=='land'&&p.plot_type!=='Agricultural')],['LAND & OTHER PROPERTIES',active.filter(p=>!commercial(p)&&(p.property_pillar==='land'||p.plot_type==='Agricultural'))]] as const
- return `ORENZAA PROPERTY CATALOGUE\n\n${groups.filter(([,items])=>items.length).map(([label,items])=>`${label}\n\n${items.map(details).join('\n\n')}`).join('\n\n')}\n\nExplore the full catalogue: ${tracked('/properties',partner.id)}\nStarting prices and availability are subject to confirmation.\n\n${partnerFooter(partner)}`
+ return `ORENZAA PROPERTY CATALOGUE\n\n${groups.filter(([,items])=>items.length).map(([label,items])=>`${label}\n\n${items.map(details).join('\n\n')}`).join('\n\n')}\n\nExplore the full catalogue: ${tracked('/c/'+partner.id.toLowerCase(),partner.id)}\nStarting prices and availability are subject to confirmation.\n\n${partnerFooter(partner)}`
 }

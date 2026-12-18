@@ -9,7 +9,7 @@ const NAV_LINKS: { href: string; label: string; highlight?: boolean; accent?: bo
   { href: '/properties', label: 'Properties' },
   { href: '/partner', label: 'Partners' },
   { href: '/advertise', label: '📢 Advertise', accent: true },
-  { href: '/list-property', label: 'List Property', highlight: true },
+  { href: '/owner', label: 'List Property', highlight: true },
 ]
 
 export default function Navbar() {

@@ -59,7 +59,7 @@ export default function PillarFields({ form, setF, toggleArr, pillar }: WizardFi
       </div>
     </div> : <div className="grid gap-3 sm:grid-cols-2">
       <label className="text-xs text-slate-600">Monthly rent / lease amount (₹) *
-        <input className="input-dark mt-1 w-full text-sm" type="number" min="50000" value={form.monthly_rent} onChange={e => setF('monthly_rent', e.target.value)} />
+        <input className="input-dark mt-1 w-full text-sm" type="number" min="25000" value={form.monthly_rent} onChange={e => setF('monthly_rent', e.target.value)} />
       </label>
       <label className="text-xs text-slate-600">Security deposit amount (₹)
         <input className="input-dark mt-1 w-full text-sm" type="number" min="0" value={form.security_deposit_amount} onChange={e => setF('security_deposit_amount', e.target.value)} />

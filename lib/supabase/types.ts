@@ -60,6 +60,7 @@ export type Property = {
   amenities: string[] | null
   is_active: boolean
   is_featured: boolean
+  featured_until?: string
   listed_by: string | null
   created_by: string | null
   listing_type: 'builder' | 'expert' | 'owner' | null

@@ -162,10 +162,10 @@ export default function PropertyCard({ property, userId, savedIds }: { property:
         {/* Action buttons */}
         <div className="flex gap-2">
           <Link
-            href={propertyPath(property.id, property.title)}
+            href={propertyPath(property.id, property.title)+'?callback=1'}
             className="flex-1 text-center py-2 rounded-xl text-xs font-700 transition-all bg-[#FB923C] hover:bg-[#F59E0B] text-white"
           >
-            Site Visit
+            Get Price Sheet &amp; Callback
           </Link>
           <WhatsAppButton
             verifiedForPartner={property.is_active && property.orenzaa_verified===true}

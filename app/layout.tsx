@@ -15,7 +15,7 @@ export const metadata: Metadata = {
   description: SITE_DESCRIPTION,
   keywords: [
     'luxury property India', 'high-ticket real estate India', 'approved gated plots', 'prime commercial property',
-    'institutional assets', 'private VIP property visits', 'Orenzaa',
+    'institutional assets', 'property callback requests', 'Orenzaa',
   ],
   openGraph: {
     title: 'Orenzaa — REAL ESTATE AND PROPTECH',

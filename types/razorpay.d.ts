@@ -12,7 +12,9 @@ declare module 'razorpay' {
 
   class Razorpay {
     constructor(options: RazorpayOptions)
+    payments: {fetch(id:string):Promise<{order_id:string,status:string,currency:string,amount:number}>}
     orders: {
+      fetch(id:string):Promise<{notes:Record<string,string>,amount:number}>
       create(options: OrderOptions): Promise<{ id: string; amount: number }>
     }
   }

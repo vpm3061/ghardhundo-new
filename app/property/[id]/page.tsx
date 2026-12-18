@@ -368,7 +368,7 @@ export default async function PropertyDetailPage({ params }: { params: Promise<{
           <div className="lg:col-span-1">
             <div className="sticky top-20">
               <div role="note" className="mb-3 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm leading-relaxed text-amber-950">⚠️ <strong>Buyer Safety Advisory:</strong> Conduct independent legal title and registry verification before paying any advance token money. Orenzaa does not collect property payments; pay the dealer or builder directly.</div>
-              <VisitBookingModal userId={user?.id ?? null} propertyId={p.id} propertyTitle={p.title} />
+              {isRental&&<a className="mb-4 block underline" href="/agreement">Online E-Stamp Rent Agreement @ ₹799</a>}<VisitBookingModal userId={user?.id ?? null} propertyId={p.id} propertyTitle={p.title} />
               <p className="text-sm text-slate-600">Choose your preferences in four quick steps. Your digital pass is generated instantly; the expert will confirm your slot.</p>
               <div className="mt-4">
                 <BannerAd position="property_detail_side" />
