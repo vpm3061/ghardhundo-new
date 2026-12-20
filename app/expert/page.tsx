@@ -10,7 +10,7 @@ import type { Property } from '@/lib/supabase/types'
 import type { DealerAudit, DealerAuditLead } from '@/lib/dealer-audit'
 import { EMPTY_DEALER_AUDIT } from '@/lib/dealer-audit'
 
-export const metadata: Metadata = { title: 'Expert Dashboard | Orenzaa' }
+export const metadata: Metadata = { title: 'Dealer Dashboard | Orenzaa' }
 
 export default async function ExpertPage() {
   const supabase = await createClient()

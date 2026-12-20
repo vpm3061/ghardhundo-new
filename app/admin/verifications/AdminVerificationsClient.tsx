@@ -39,7 +39,7 @@ export default function AdminVerificationsClient({ requests: initial }: { reques
           <div key={req.id} className="bg-white border border-[#E5E7EB] rounded-2xl p-5">
             <div className="flex items-start justify-between gap-4 mb-3">
               <div className="flex-1 min-w-0">
-                <p className="font-700 text-[#111827]">{req.full_name || 'Expert'}</p>
+                <p className="font-700 text-[#111827]">{req.full_name || 'Dealer'}</p>
                 {req.email && <p className="text-sm text-[#6B7280]">{req.email}</p>}
                 {req.phone && <p className="text-sm text-[#6B7280]">{req.phone}</p>}
               </div>

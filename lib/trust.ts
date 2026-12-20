@@ -67,7 +67,7 @@ export function passMessage(pass: VipPass) {
 }
 
 export function visitShareMessage(pass: VipPass) {
-  return `Orenzaa VIP Visit Pass #${pass.id}\nProperty: ${pass.project}\nBuilder: ${pass.builder || 'To be confirmed'}\nLocation: ${pass.location || pass.microMarket || 'As listed'}\nRequested slot: ${pass.urgencyTimeline || 'To be confirmed'} · ${pass.visitDate} (IST)\nSubject to confirmation by Orenzaa.\nZero-Spam Promise: Direct coordination through Orenzaa Verified Expert`
+  return `Orenzaa VIP Visit Pass #${pass.id}\nProperty: ${pass.project}\nBuilder: ${pass.builder || 'To be confirmed'}\nLocation: ${pass.location || pass.microMarket || 'As listed'}\nRequested slot: ${pass.urgencyTimeline || 'To be confirmed'} · ${pass.visitDate} (IST)\nSubject to confirmation by Orenzaa.\nZero-Spam Promise: Direct coordination through Orenzaa Verified Dealer`
 }
 
 export function priceBreakdown(values: {

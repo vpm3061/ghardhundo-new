@@ -207,7 +207,7 @@ export default async function HomePage() {
               <div className="space-y-2">
                 {[
                   { label: 'Builder Dashboard', href: '/builder' },
-                  { label: 'Expert Dashboard', href: '/expert' },
+                  { label: 'Dealer Dashboard', href: '/expert' },
                   { label: 'List Property Free', href: '/owner' },
                 ].map(l => (
                   <Link key={l.href} href={l.href} className="block text-gray-400 text-sm hover:text-white transition-colors">{l.label}</Link>

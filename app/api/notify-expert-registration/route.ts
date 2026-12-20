@@ -7,7 +7,7 @@ const WATI_TOKEN = process.env.WATI_API_TOKEN
 function buildMessage(name: string, phone: string, email: string, city: string): string {
   const IST = new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })
   return [
-    '🎉 New Expert Registered on Orenzaa!',
+    '🎉 New Dealer Registered on Orenzaa!',
     '',
     `👤 Name: ${name}`,
     `📱 Phone: ${phone}`,

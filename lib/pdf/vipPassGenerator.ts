@@ -16,7 +16,7 @@ export function generateVipPassPdf(pass: VipPass): Uint8Array {
     `Status: ${status.label}`, `Next Step: ${status.next}`,
     `Verification code: ${pass.verificationCode || pass.id}`,
     ...(pass.verificationCode ? [`Verify: https://orenzaa.com/visits/verify/${pass.verificationCode}`] : []),
-    '', 'Zero-Spam Promise: Direct coordination through Orenzaa Verified Expert', '',
+    '', 'Zero-Spam Promise: Direct coordination through Orenzaa Verified Dealer', '',
     'BUYER SAFETY ADVISORY', 'Verify property title, documents and the full written quote before paying any advance.',
     'Orenzaa is a property discovery platform. A VIP Pass is not proof of legal title or a property booking.',
   ]

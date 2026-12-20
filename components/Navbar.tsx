@@ -65,7 +65,7 @@ export default function Navbar() {
           className="rounded-xl bg-slate-900 px-3 py-3.5 text-xs font-bold text-white"
           href={user ? dashboardHref : '/login'}
         >
-          {user ? 'My Dashboard' : 'Partner / Expert Login'}
+          {user ? 'My Dashboard' : 'Partner / Dealer Login'}
         </Link>
       </div>
     </header>

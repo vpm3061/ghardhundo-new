@@ -514,7 +514,7 @@ export default function Market({
             : tab === 'People'
               ? [
                   ['Properties', 'properties'],
-                  ['Experts', 'experts'],
+                  ['Dealers', 'experts'],
                   ['Partners', 'partners'],
                 ]
               : []
@@ -864,7 +864,7 @@ export default function Market({
                     {accounts.length - pending} with a role · {pending} pending
                     onboarding ·{' '}
                     <Link href="/admin/experts" className="underline">
-                      {removed} deleted expert accounts excluded
+                      {removed} deleted dealer accounts excluded
                     </Link>
                   </p>
                   {data.users
@@ -885,7 +885,7 @@ export default function Market({
                         {u.name} ·{' '}
                         {u.accountState === 'pending'
                           ? 'Pending onboarding'
-                          : u.role}{' '}
+                          : u.role === 'expert' ? 'Property Dealer' : u.role}{' '}
                         {u.partner}
                       </strong>
                       <p>{u.kyc}</p>

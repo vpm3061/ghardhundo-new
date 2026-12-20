@@ -14,7 +14,7 @@ const navigation = {
 }
 const badges = {
   admin: 'Admin Panel',
-  expert: 'Property Expert',
+  expert: 'Property Dealer',
   partner: 'Seller Partner',
   customer: 'Customer',
   owner: 'Owner / Builder',

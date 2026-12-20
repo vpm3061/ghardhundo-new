@@ -19,7 +19,7 @@ export default function DigitalVipPass({ pass }: { pass: VipPass }) {
       <QRCode value={`${SITE_URL}/visits/verify/${pass.verificationCode}`} size={112} title="Verify this Orenzaa pass" />
       <p className="w-full break-all text-xs text-slate-600">Verification code: {pass.verificationCode}</p>
     </div>}
-    <p className="rounded-xl bg-emerald-50 p-3 text-sm font-medium text-emerald-900">Zero-Spam Promise: Direct coordination through Orenzaa Verified Expert</p>
+    <p className="rounded-xl bg-emerald-50 p-3 text-sm font-medium text-emerald-900">Zero-Spam Promise: Direct coordination through Orenzaa Verified Dealer</p>
     <p className="my-4 text-sm text-slate-600"><strong>Next Step:</strong> {status.next}</p>
     <div className="grid gap-3 sm:grid-cols-2">
       <a href={`/api/vip-pass/${encodeURIComponent(pass.id)}/pdf`} className="rounded-xl bg-slate-800 px-3 py-3 text-center text-sm font-semibold text-white">Download VIP Pass (PDF)</a>

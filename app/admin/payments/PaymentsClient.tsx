@@ -53,7 +53,7 @@ export default function PaymentsClient({ orders }: { orders: Order[] }) {
     { label: 'Total Revenue',          value: fmt(totalRevenue),                  color: '#FB923C' },
     { label: 'This Month',             value: fmt(thisMonthRevenue),              color: '#22C55E',
       sub: monthDelta !== null ? `${monthDelta >= 0 ? '▲' : '▼'} ${Math.abs(monthDelta)}% vs last month` : null },
-    { label: 'Expert Registrations',   value: `${expertRegistrations}`,           color: '#3B82F6', sub: '₹49 one-time' },
+    { label: 'Dealer Registrations',   value: `${expertRegistrations}`,           color: '#3B82F6', sub: '₹49 one-time' },
     { label: 'Pro Upgrades',           value: `${proUpgrades}`,                   color: '#7C3AED', sub: '₹499/mo' },
   ]
 

@@ -12,7 +12,7 @@ export default async function AdminPropertiesPage() {
     .order('created_at', { ascending: false })
 
   const {data:command,error}=await supabase.rpc('get_admin_command')
-  if(error)throw new Error('Unable to load expert assignments')
+  if(error)throw new Error('Unable to load dealer assignments')
   return (
     <div>
       <h1 className="font-heading text-2xl font-700 mb-6">Property Management</h1>

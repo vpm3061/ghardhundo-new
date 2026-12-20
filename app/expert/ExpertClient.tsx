@@ -146,7 +146,7 @@ export default function ExpertClient({
           </label>
           <div className="flex-1">
             <div className="flex items-center gap-2">
-              <h2 className="font-bold text-[#111827]">{fullName || 'Property Expert'}</h2>
+              <h2 className="font-bold text-[#111827]">{fullName || 'Property Dealer'}</h2>
               {verifStatus === 'verified' && (
                 <span className="text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded-full font-semibold">✅ Verified</span>
               )}
@@ -166,7 +166,7 @@ export default function ExpertClient({
           </div>
           <div className="text-right shrink-0">
             <span className="text-xs bg-orange-100 text-orange-700 px-3 py-1 rounded-full font-bold">
-              🤝 Expert
+              🤝 Dealer
             </span>
             {verifStatus !== 'verified' && (
               <div className="mt-2">

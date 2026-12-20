@@ -19,7 +19,7 @@ export default function TrustPage() {
       <div className="my-6"><ZeroSpamBadge /></div>
       <div className="space-y-5">
         {[
-          ['One private enquiry', 'Your enquiry goes to the Orenzaa team. With your consent, up to three property experts can pay to access your callback details. We use them to assist with your requested property search or visit.'],
+          ['One private enquiry', 'Your enquiry goes to the Orenzaa team. With your consent, up to three property dealers can pay to access your callback details. We use them to assist with your requested property search or visit.'],
           ['Verification you can identify', 'The “Orenzaa Verified & RERA Tagged” badge appears only after an Orenzaa admin checks the listing and its RERA number. A RERA number displayed without this badge does not mean the listing has been independently verified by Orenzaa.'],
           ['Understand the estimate', 'Property pages separate the base carpet rate, registry and stamp-duty estimate, GST, maintenance and other disclosed charges. Unknown amounts remain pending. A complete total and the direct-builder pricing promise appear only when the required information has been approved. Always confirm the final written quote.'],
           ['Your price sheet', 'After requesting a callback, download a property brochure and review estimated costs.'],

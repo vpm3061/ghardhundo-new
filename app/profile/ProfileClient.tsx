@@ -88,7 +88,7 @@ export default function ProfileClient({
               <h2 className="font-bold text-[#111827] text-lg truncate">{fullName || 'Your Name'}</h2>
               {role === 'expert' && (
                 <span className="text-[10px] font-700 px-2 py-0.5 rounded-full bg-orange-100 text-orange-700 shrink-0">
-                  {verificationStatus === 'verified' ? '✅ Verified Expert' : 'Orenzaa Expert'}
+                  {verificationStatus === 'verified' ? '✅ Verified Dealer' : 'Orenzaa Dealer'}
                 </span>
               )}
             </div>

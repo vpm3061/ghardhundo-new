@@ -133,8 +133,8 @@ export default function RequirementFlow({
           <label className="block text-sm">
             <input required type="checkbox" /> Save my request now, even if I
             leave. I agree to calls or WhatsApp from Orenzaa and up to three
-            experts who pay for access. Priority requests go to one verified
-            expert.
+            dealers who pay for access. Priority requests go to one verified
+            dealer.
           </label>
           <button disabled={busy} className={primary}>
             {busy ? 'Saving…' : 'Save & Continue'}
@@ -193,7 +193,7 @@ export default function RequirementFlow({
                   ✓ Instant Official Price Sheet &amp; All-Inclusive Cost PDF
                 </li>
                 <li>✓ UP-RERA &amp; Paper Verification Summary</li>
-                <li>✓ Zero-Spam 1 Verified Expert Call</li>
+                <li>✓ Zero-Spam 1 Verified Dealer Call</li>
               </ul>
               <p>
                 Optional, non-refundable fee. The document review is a summary

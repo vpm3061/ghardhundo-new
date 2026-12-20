@@ -29,7 +29,7 @@ test('removed experts cannot replay the original signup or bypass the role form'
 for(const [role,label,tab,path] of [
  ['admin','Admin Panel','Overview','/admin'],
  ['customer','Customer','Saved','/profile'],
- ['expert','Property Expert','Leads','/expert'],
+ ['expert','Property Dealer','Leads','/expert'],
  ['owner','Owner / Builder','Listings','/owner'],
  ['partner','Seller Partner','Share','/partner']
 ]){

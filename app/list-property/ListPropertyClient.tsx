@@ -70,7 +70,7 @@ export default function ListPropertyClient({ userId }: { userId: string }) {
             >
               <div className="text-3xl mb-4">🤝</div>
               <h2 className="font-heading text-xl font-800 text-[#111827] mb-2 group-hover:text-[#FB923C] transition-colors">
-                Property Expert
+                Property Dealer
               </h2>
               <p className="text-sm text-[#6B7280] mb-4">
                 List properties and earn on closures. {PAYMENTS_ENABLED ? 'Subscription unlocks full buyer details.' : 'Full buyer details are free for now.'}
@@ -87,7 +87,7 @@ export default function ListPropertyClient({ userId }: { userId: string }) {
                 </li>
               </ul>
               <div className="w-full py-2.5 rounded-xl bg-[#F59E0B] text-white text-sm font-700 text-center">
-                {loading === 'expert' ? 'Setting up…' : 'Continue as Expert →'}
+                {loading === 'expert' ? 'Setting up…' : 'Continue as Dealer →'}
               </div>
             </button>
           </div>
