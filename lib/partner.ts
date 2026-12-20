@@ -1,7 +1,7 @@
 export const PARTNER_CITIES = ['Lucknow', 'Ayodhya', 'Gonda', 'Gorakhpur', 'Delhi-NCR', 'Others'] as const
 export const PARTNER_BACKGROUNDS = ['Homemaker / Community Connector', 'Social Club / Kitty Group Lead', 'CA / Finance / Banker', 'Business / Trader', 'Insurance / Advisor', 'Creator / Community / Other'] as const
-export const PAYOUT_POLICY = 'Simple Payout Rule: Once the property sale closes and Orenzaa receives its platform share from the Builder or Property Expert, your reward is transferred directly to your bank account or UPI. Bank and PAN details are only needed at the time of payout.'
-export const PARTNER_TERMS = 'I agree to share verified Orenzaa listings honestly without false promises, and understand that my reward is paid once the property deal closes and Orenzaa receives its platform share (bank/PAN details required only at payout).'
+export const PAYOUT_POLICY = 'Earn ₹15 for each paid dossier and 30% of each dealer unlock. Withdraw from ₹500 after KYC verification.'
+export const PARTNER_TERMS = 'I agree to share verified listings honestly, disclose referral rewards and make no false promises. Rewards depend on paid dossiers and dealer unlocks. Withdrawals require verified KYC and a balance of at least ₹500.'
 export const PARTNER_STAGES = ['Lead Captured', 'Visit Scheduled', 'Visited', 'Deal Closed', 'Reward Paid'] as const
 export function partnerStage(stage:string):typeof PARTNER_STAGES[number] {
  if(stage==='Paid')return 'Reward Paid'

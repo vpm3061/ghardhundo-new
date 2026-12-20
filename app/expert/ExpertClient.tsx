@@ -6,11 +6,11 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import toast from 'react-hot-toast'
 import { createClient } from '@/lib/supabase/client'
-import ExpertWorkspace, { ExpertEarnings, type Workspace } from '@/components/ExpertWorkspace'
+
 import PhotoLabelEditor from '@/components/PhotoLabelEditor'
 
 import StatusCard from '@/components/StatusCard'
-import DealerAuditDashboard from '@/components/DealerAuditDashboard'
+
 import type { Property } from '@/lib/supabase/types'
 import type { DealerAudit } from '@/lib/dealer-audit'
 
@@ -51,7 +51,7 @@ type Props = {
   activePlan: string | null
   planExpiry: string | null
   analytics: Analytics
-  workspace: Workspace
+
   audit: DealerAudit
 }
 
@@ -64,7 +64,7 @@ const fmt = (n: number) =>
 export default function ExpertClient({
   userId, fullName, email, phone, whatsappNumber, avatarUrl, verificationStatus,
   city, experienceYears, reraNumber,
-  properties, analytics, audit, workspace,
+  properties, analytics, audit,
 }: Props) {
   const router = useRouter()
   const [authLoading, setAuthLoading] = useState(true)
@@ -116,7 +116,7 @@ export default function ExpertClient({
 
   return (
     <div>
-      <Panel name="Wallet"><ExpertEarnings deals={workspace.deals} /></Panel>
+
       <Panel name="Profile">
       <div className="bg-gradient-to-r from-orange-50 to-amber-50 border border-orange-200 rounded-2xl p-5 mb-6">
         <div className="flex items-center gap-4">
@@ -248,12 +248,12 @@ export default function ExpertClient({
         </div>
       )}
 
-      {tab === 'My Leads' && <ExpertWorkspace leads={workspace.leads} />}
+
 
       {/* Performance */}
       {tab === 'Profile' && (
         <div>
-          <p className="mb-4 rounded-xl bg-orange-50 p-4 text-sm">Performance Score: <strong>{audit.properties.length ? Math.round(audit.properties.reduce((sum,p)=>sum+p.audit_score,0)/audit.properties.length) : 0}/100</strong> · Based on listing completeness and visit outcomes. Full breakdown in Dealer Audit.</p>
+
           <div className="grid grid-cols-2 gap-3 mb-4">
             <div className="bg-white border border-[#E5E7EB] rounded-2xl p-4">
               <p className="text-xs font-600 text-[#6B7280] mb-1">👁️ Views this month</p>
@@ -279,7 +279,7 @@ export default function ExpertClient({
         </div>
       )}
 
-      {tab === 'Profile' && <DealerAuditDashboard audit={audit} />}
+
 
     </div>
   )

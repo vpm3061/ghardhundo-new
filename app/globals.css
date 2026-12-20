@@ -236,3 +236,12 @@ h1, h2, h3, h4, h5, h6 {
   .no-print { display: none !important; }
   .print-only { display: block !important; }
 }
+
+body {font-family:Inter,Arial,sans-serif;background-color:#F8FAFC;color:#0F172A}
+.dashboard :is(button,input,select,textarea,main a) {min-height:44px;max-width:100%}
+.dashboard main {overflow-wrap:anywhere}
+@media(max-width:640px){
+.dashboard main :is(form button,article button,article a,form input,form select,form textarea){width:100%;text-align:center}
+.dashboard header>div {gap:4px;padding-inline:8px}
+.dashboard header>div>span {max-width:74px;text-align:center}
+}

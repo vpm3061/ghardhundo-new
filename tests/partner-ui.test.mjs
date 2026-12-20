@@ -32,9 +32,9 @@ test('progress maps settlement stages to five connected steps',()=>{
   assert.match(html,/Reward Paid/)
  }
 })
-test('partner dashboard includes tracked shares, masked tracker, optional KYC and confirmed-only payouts',()=>{
+test('partner dashboard includes tracked shares, social actions and KYC without the legacy tracker',()=>{
  const html=render({portal:{member:{full_name:'Test Partner',city:'Lucknow',background:'Business / Trader'},partnerId:'ORZ-LKO-1042',kyc:null,leads:[{id:'test-1234',buyerLabel:'User #1234',propertyTitle:'Office',stage:'Lead Captured',amount:null,visitDate:'2026-12-09',slot:'Tomorrow Morning',passId:'VIP-1234'}]},profile:null,properties:[{id:'test',title:'Verified Office',is_active:true,orenzaa_verified:true,rera_number:'RERA123',city:'Lucknow',price_min:9600000,photos:['https://example.com/property.jpg']}]})
- for(const s of ['Save Image','Catalogue photo preview','Copy Promo Text &amp; Link','Share on WhatsApp','ORZ-LKO-1042','User #1234','Awaiting Admin confirmation','Payout &amp; KYC Details','Not Submitted'])assert.ok(html.includes(s),s)
+ for(const s of ['Save Image','Catalogue photo preview','Copy Promo Text &amp; Link','Share on WhatsApp','ORZ-LKO-1042','LinkedIn','Facebook','Instagram','Payout &amp; KYC Details','Not Submitted'])assert.ok(html.includes(s),s)
  assert.match(html,/ref%3DORZ-LKO-1042/)
- assert.doesNotMatch(html,/HOT|WARM|COLD|ai_score/)
+ assert.doesNotMatch(html,/HOT|WARM|COLD|ai_score|VIP-1234|Tomorrow Morning/)
 })

@@ -1,0 +1,51 @@
+﻿-- Isolated test fixture only. The test runner substitutes a local payment guard.
+begin;
+do $$ declare u uuid:=gen_random_uuid(); adm uuid; tok uuid:=gen_random_uuid(); prop uuid:=gen_random_uuid();l uuid; x jsonb;agent uuid; k int;begin
+select id into adm from auth.users where email='tellitorg1@gmail.com';
+insert into profiles(id,is_partner,partner_id)values(u,true,'ORZ-QA-1000');
+insert into orenzaa_private.referral_tokens values(tok,'ORZ-QA-1000',now()+interval '90 days');
+insert into properties(id,title,listing_intent,is_active,price_min,rera_number)values(prop,'Demo','sale',true,30000000,'QA');
+perform set_config('request.jwt.claim.sub',adm::text,true);
+perform public.marketplace('admin',jsonb_build_object('action','document','id',prop,'charges',1000,'source','Fixture','summary','Reviewed example'));
+for k in 1..6 loop
+ perform set_config('request.jwt.claim.sub','',true);
+ x:=jsonb_build_object('id',prop,'mobile','900000000'||k,'name','Tester','consent',true,'ticket',repeat('a',64),'token',case when k<6 then tok end);
+ l:=(public.marketplace('capture',x)->>'id')::uuid;
+ x:=x||jsonb_build_object('id',l,'timeline','Within 15 Days','funding','Self-Funded / Ready Capital','purpose','Investment','order','test'||k,'payment','pay'||k,'secret','local-test');
+ perform public.marketplace('qualify',x);
+ perform public.marketplace('reserve',x);
+ perform public.marketplace('bind',x);
+ perform public.marketplace('paid',x);
+ perform public.marketplace('paid',x);
+ perform public.marketplace('download',x);
+ if k=1 then
+ select id into agent from public.profiles where expert_registered limit 1;
+ perform set_config('request.jwt.claim.sub',agent::text,true);
+ insert into orenzaa_private.market(kind,uid,body,amount)values('payment',agent,'{"product":"recharge"}',2500);
+ perform public.marketplace('unlock',jsonb_build_object('id',l,'price',1537.8,'exclusive',true));
+ end if;
+end loop;
+if (select sum(amount) from orenzaa_private.market where kind='credit' and uid=u)<>1036.34 then raise exception 'Reward mismatch';end if;
+if (select sum((body->>'platform')::numeric) from orenzaa_private.market where kind='payment' and body->>'product'='dossier')<>519 then raise exception 'Split mismatch';end if;
+
+perform set_config('request.jwt.claim.sub','',true);
+x:=jsonb_build_object('mobile','9000000001','name','Cold buyer','consent',true,'ticket',repeat('b',64),'category','Rent');
+l:=(public.marketplace('capture',x)->>'id')::uuid;
+update orenzaa_private.market set created=now()-interval '45 minutes' where id=l;
+perform set_config('request.jwt.claim.sub',adm::text,true);
+perform public.marketplace('admin',jsonb_build_object('action','approve','id',l));
+k:=0;
+for agent in select id from profiles where expert_registered limit 4 loop
+ k:=k+1;
+ perform set_config('request.jwt.claim.sub',agent::text,true);
+ insert into orenzaa_private.market(kind,uid,body,amount)values('payment',agent,'{"product":"recharge"}',1000);
+ begin
+  perform public.marketplace('unlock',jsonb_build_object('id',l,'price',99.50));
+  if k>3 then raise exception 'Exceeded dealer limit';end if;
+ exception when others then
+  if k<=3 or sqlerrm<>'No places available' then raise;end if;
+ end;
+end loop;
+if k<>4 then raise exception 'Missing dealers';end if;
+end $$;
+rollback;

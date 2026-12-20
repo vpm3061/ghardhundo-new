@@ -55,18 +55,18 @@ export default async function HomePage() {
             <span className="w-2 h-2 rounded-full bg-orange-400 animate-pulse" />
             Buy from ₹1.5 Cr · Rent from ₹25,000/month
           </div>
-          <h1 className="text-5xl md:text-7xl font-heading font-800 text-[#111827] leading-tight mb-6">
+          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-heading font-800 text-[#111827] leading-tight mb-6">
             Curated Luxury Properties &amp; High-Yield Commercial Spaces <span className="text-orange-500">— Guided Like Family.</span>
           </h1>
           <p className="text-xl text-[#6B7280] max-w-2xl mx-auto mb-10 leading-relaxed">
-            Compare listings, get a price sheet and request a callback without signing in.
+            Verified Residential Villas, Prime Commercial SCOs &amp; High-Ticket Rentals — Backed by Hand-Holding Care &amp; Zero-Spam Privacy.
           </p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
             <Link href="/properties" className="px-8 py-4 bg-[#FB923C] hover:bg-[#F59E0B] text-white font-semibold rounded-xl transition-all shadow-lg shadow-orange-200">
               Explore Properties →
             </Link>
             <Link href="/owner" className="px-8 py-4 bg-white border border-[#E5E7EB] hover:border-[#FB923C] text-[#374151] font-semibold rounded-xl transition-all">
-              List Your Property
+              List Property Free
             </Link>
           </div>
         </div>
@@ -103,7 +103,7 @@ export default async function HomePage() {
           <div className="text-center mb-8">
             <p className="text-sm font-medium text-[#FB923C] mb-2">Property Requirements</p>
             <h2 className="text-3xl font-heading font-800 text-[#111827]">Post Property Requirement</h2>
-            <p className="text-[#6B7280] mt-2 text-sm">Tell us what you need in three quick steps.</p>
+            <p className="text-[#6B7280] mt-2 text-sm">Choose your property needs and get a callback.</p>
           </div>
           <AIQuestionnaire userId={userId} />
         </div>
@@ -120,7 +120,7 @@ export default async function HomePage() {
             <Link href="/properties" className="text-sm text-[#FB923C] font-medium hover:underline">View all →</Link>
           </div>
           {propertiesError ? <p role="alert">Properties could not be loaded. Please refresh and try again.</p> : properties && properties.length > 0 ? (
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-5">
               {(properties as Property[]).slice(0,6).map(raw => {
                 const p = hideOwnerContact({...raw,is_featured:raw.is_featured||!!promoted(raw)})
                 return <PropertyCard key={p.id} property={p} userId={userId ?? undefined} />
@@ -144,7 +144,7 @@ export default async function HomePage() {
         </div>
         <div className="max-w-5xl mx-auto grid md:grid-cols-3 gap-8">
           {[
-            { step: '01', icon: '🤖', title: 'Tell us your requirement', desc: 'Choose your timeline and funding, then share your contact details.' },
+            { step: '01', icon: '🤖', title: 'Tell us your requirement', desc: 'Share your contact details, answer three questions and choose your callback.' },
             { step: '02', icon: '🏠', title: 'Get a price sheet', desc: 'Request a callback without signing in.' },
             { step: '03', icon: '✅', title: 'Review & Decide', desc: 'Review the property documents and final written quote before you decide.' },
           ].map(item => (
@@ -196,7 +196,7 @@ export default async function HomePage() {
                   { label: 'Properties', href: '/properties' },
                   { label: 'Trust & Transparency', href: '/trust' },
                   { label: 'Post Property Requirement', href: '/requirement' },{ label:'Online E-Stamp Rent Agreement @ ₹799',href:'/agreement'},
-                  { label: 'List Property', href: '/owner' },
+                  { label: 'List Property Free', href: '/owner' },
                 ].map(l => (
                   <Link key={l.href} href={l.href} className="block text-gray-400 text-sm hover:text-white transition-colors">{l.label}</Link>
                 ))}
@@ -208,7 +208,7 @@ export default async function HomePage() {
                 {[
                   { label: 'Builder Dashboard', href: '/builder' },
                   { label: 'Expert Dashboard', href: '/expert' },
-                  { label: 'List Property', href: '/owner' },
+                  { label: 'List Property Free', href: '/owner' },
                 ].map(l => (
                   <Link key={l.href} href={l.href} className="block text-gray-400 text-sm hover:text-white transition-colors">{l.label}</Link>
                 ))}

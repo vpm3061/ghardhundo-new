@@ -1,4 +1,2 @@
-﻿import {createClient} from '@/lib/supabase/server'
-import type {AdminCommand} from '@/lib/admin-command'
-import DealReview from './DealReview'
-export default async function DealsPage(){const {data,error}=await (await createClient()).rpc('get_admin_command');if(error)throw new Error('Unable to load settlements');const d=data as AdminCommand;return <div className="space-y-5"><h1 className="text-2xl font-bold">Deals &amp; Settlements</h1><p className="text-sm text-slate-600">Each closed lead creates one Deal Record. Enter exact confirmed figures; blank amounts remain unconfirmed. Record payments only after they happen outside Orenzaa.</p>{d.deals.length?d.deals.map(deal=><DealReview key={`${deal.id}-${deal.revision}`} deal={deal}/>):<p className="rounded-xl border bg-white p-5">No closed deals yet. Mark a lead Deal Closed in Leads &amp; VIP Visits to create its record.</p>}</div>}
+import {redirect} from 'next/navigation'
+export default function Retired(){redirect('/admin?tab=Ledger')}

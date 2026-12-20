@@ -18,5 +18,5 @@ export default async function PartnerPage({searchParams}:{searchParams:Promise<{
  ])
  if(error||propertyError)throw new Error('Unable to load partner portal. Please retry.')
  if(!portal?.member||!portal.partnerId)redirect('/onboarding?role=partner')
- return <><PartnerClient portal={portal as PartnerPortal} profile={profile} properties={(properties||[]).filter(isPartnerShareable).map(p=>hideOwnerContact(p as Property))} kycSetup={setup==='kyc'}/></>
+ return <><PartnerClient portal={{...portal,leads:[]} as PartnerPortal} profile={profile} properties={(properties||[]).filter(isPartnerShareable).map(p=>hideOwnerContact(p as Property))} kycSetup={setup==='kyc'}/></>
 }

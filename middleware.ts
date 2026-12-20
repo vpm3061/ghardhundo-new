@@ -12,6 +12,10 @@ export async function middleware(request:NextRequest){
  if(user.email===(process.env.NEXT_PUBLIC_ADMIN_EMAIL||'tellitorg1@gmail.com'))return NextResponse.next()
  const profile=await db.from('profiles').select('role,signup_role,is_partner,expert_registered').eq('id',user.id).single()
  if(profile.error)return new NextResponse('Unable to check your role. Please retry.',{status:503})
+ if(request.nextUrl.pathname.startsWith('/owner')){
+  const result=await db.rpc('marketplace',{op:'roles'})
+  if(result.data?.owner)return NextResponse.next()
+ }
  const next=roleGate(profile.data,request.nextUrl.pathname)
  return next?NextResponse.redirect(new URL(next,request.url)):NextResponse.next()
 }

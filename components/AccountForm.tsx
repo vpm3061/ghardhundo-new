@@ -27,7 +27,7 @@ export default function AccountForm({signup=false}:{signup?:boolean}){
  e.preventDefault();wait(true)
  const db=createClient()
  const {email,password,...fields}=Object.fromEntries(new FormData(e.currentTarget)) as Record<string,string>
- const form={...fields,kind:role==='owner'&&builder?'builder':role}
+ const form={...fields,...(role==='expert'?{locations:fields.city+', '+fields.locations}:{}),kind:role==='owner'&&builder?'builder':role}
  try{
  if(signup&&account){
  const {data,error}=await db.rpc('finish_signup',{form})
@@ -49,8 +49,8 @@ export default function AccountForm({signup=false}:{signup?:boolean}){
  {signup&&<div className="grid gap-3 sm:grid-cols-2">{field('Full Name','name','text',account?.name)}{field('WhatsApp Mobile Number','mobile','tel',account?.mobile)}</div>}
  {account?<p>Signed in as {account.email}</p>:<>{field('Email','email','email')}{field(signup?'Password (8+ characters)':'Password','password','password')}</>}
  {signup&&<>{account&&<p className="text-slate-600">Choose your role and complete the form to open your dashboard. Browsing properties does not assign a role.</p>}{removed&&<p className="rounded-xl bg-slate-100 p-3">Your expert access was removed. Only an administrator can restore it. You can choose another role below.</p>}<label className="block">Select Your Role<select required value={role} onChange={e=>{choose(e.target.value);toggle(false)}}><option value="">Choose a role</option><option value="partner">Seller Partner</option><option disabled={removed} value="expert">Property Expert / Dealer</option><option value="owner">Owner / Builder</option><option value="customer">Customer</option></select></label>
- {role==='partner'&&<><label className="block">Profession<select required name="profession" defaultValue=""><option value="">Choose a profession</option>{['Retired Officer','Banker','CA','Loan Agent','Homemaker','Other'].map(v=><option key={v}>{v}</option>)}</select></label>{field('City','city')}<label className="block text-xs leading-5"><input type="checkbox" required name="terms"/> {PARTNER_TERMS} <Link href="/privacy" target="_blank" className="underline">Privacy Policy</Link></label></>}
- {role==='expert'&&<>{field('Agency Name','business')}{field('Operating Locations','locations')}{field('RERA ID (optional)','registration','text','',false)}</>}
+ {role==='partner'&&<><label className="block">Profession<select required name="profession" defaultValue=""><option value="">Choose a profession</option>{['Retired Officer','Bank Manager','CA','Loan Agent','Homemaker','Freelancer'].map(v=><option key={v}>{v}</option>)}</select></label>{field('City','city')}<label className="block text-xs leading-5"><input type="checkbox" required name="terms"/> {PARTNER_TERMS} <Link href="/privacy" target="_blank" className="underline">Privacy Policy</Link></label></>}
+ {role==='expert'&&<>{field('Agency Name','business')}{field('City','city')}{field('Operating Areas / Pin Codes','locations')}{field('RERA ID (optional)','registration','text','',false)}</>}
  {role==='owner'&&<><div className="flex gap-2">{['Individual Owner','Builder'].map((v,i)=><button type="button" key={v} aria-pressed={builder===!!i} onClick={()=>toggle(!!i)} className={'flex-1 rounded-xl p-3 '+(builder===!!i?'bg-amber-300':'bg-slate-100')}>{v}</button>)}</div>{builder&&<>{field('Company Name','business')}{field('RERA ID','registration')}</>}</>}
  </>}
  <button disabled={pending} className="w-full rounded-xl bg-slate-900 p-3 font-bold text-white">{pending?'Please wait…':signup?account?'Save role and open dashboard':'Create account':'Sign in'}</button>

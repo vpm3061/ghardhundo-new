@@ -16,10 +16,10 @@ type Props={params:Promise<{slug:string}>}
 export async function generateMetadata({params}:Props){
  const {partner,items}=await load((await params).slug)
  const image=items.find(p=>p.photos?.[0])?.photos[0]
- const title='Curated by '+partner.name+' — Orenzaa'+(items.length&&items.every(p=>p.orenzaa_verified)?' Verified':'')
+ const title='Curated by '+partner.name+' — Orenzaa'+(partner.verified?' Verified':'')
  return {title,openGraph:{title,images:image?[new URL(image,'https://orenzaa.com').href]:[]}}
 }
 export default async function Store({params}:Props){
  const {partner,items}=await load((await params).slug)
- return <main className="mx-auto max-w-5xl p-4"><CaptureStore code={partner.code}/><Link href="/">Orenzaa</Link><h1 className="my-6 text-2xl font-bold">Curated by {partner.name}</h1><div className="grid grid-cols-2 gap-3">{items.map(p=><Link key={p.id} className="overflow-hidden rounded-xl border bg-white" href={propertyPath(p.id,p.title)+'?ref='+partner.code+'&callback=1'}>{p.photos?.[0]&&<img className="aspect-square w-full object-cover" src={p.photos[0]} alt={p.title}/>}<div className="space-y-2 p-3 text-sm"><strong>{partnerPrice(p)}</strong><h2>{p.title}</h2><p>{[p.locality,p.city].filter(Boolean).join(', ')}</p><span className="block rounded-lg bg-orange-600 p-2 text-center text-white">Get Price Sheet</span></div></Link>)}</div></main>
+ return <main className="mx-auto max-w-5xl p-4"><CaptureStore code={partner.code}/><Link href="/">Orenzaa</Link><h1 className="my-6 text-2xl font-bold">Curated by {partner.name} {partner.verified&&<span className="text-sm text-emerald-700">✓ Verified</span>}</h1><div className="grid grid-cols-2 gap-3">{items.map(p=><Link key={p.id} className="overflow-hidden rounded-xl border bg-white" href={propertyPath(p.id,p.title)+'?ref='+partner.code+'&callback=1'}>{p.photos?.[0]&&<img className="aspect-square w-full object-cover" src={p.photos[0]} alt={p.title}/>}<div className="space-y-2 p-3 text-sm"><strong>{partnerPrice(p)}</strong><h2>{p.title}</h2><p>{[p.locality,p.city].filter(Boolean).join(', ')}</p><span className="block rounded-lg bg-orange-600 p-2 text-center text-white">Get Price Sheet</span></div></Link>)}</div></main>
 }

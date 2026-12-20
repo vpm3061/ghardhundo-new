@@ -17,7 +17,7 @@ interface Props {
   userId: string; email: string; fullName: string | null; phone: string | null
   whatsappNumber: string | null; avatarUrl: string | null
   role: string; verificationStatus: string
-  enquiries: Enquiry[]; savedProperties: Property[]
+  savedProperties: Property[]
 }
 
 const TABS = [
@@ -38,7 +38,7 @@ function fmtPrice(n: number) {
 }
 
 export default function ProfileClient({
-  userId, email, fullName, phone, whatsappNumber, avatarUrl, role, verificationStatus, enquiries, savedProperties,
+  userId, email, fullName, phone, whatsappNumber, avatarUrl, role, verificationStatus, savedProperties,
 }: Props) {
   const router = useRouter()
   const tab=useContext(Section).toLowerCase()
@@ -110,37 +110,6 @@ export default function ProfileClient({
       </div>
 
       </Panel>
-      {tab === 'enquiries' && (
-        <div className="flex flex-col gap-2">
-          {enquiries.length === 0 ? (
-            <div className="glass p-10 text-center">
-              <div className="text-4xl mb-3">📋</div>
-              <p className="font-heading font-700 mb-1" style={{ color: '#111827' }}>No enquiries yet</p>
-              <p className="text-sm mb-4" style={{ color: '#6B7280' }}>Browse properties and submit your interest.</p>
-              <a href="/properties" className="btn-accent text-sm px-5 py-2.5 inline-block">Browse Properties</a>
-            </div>
-          ) : enquiries.map(e => {
-            return (
-              <div key={e.id} className="glass p-4">
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    {e.propertyTitle && <div className="font-600 text-sm mb-0.5" style={{ color: '#111827' }}>{e.propertyTitle}</div>}
-
-                    <div className="text-xs mt-1" style={{ color: '#9CA3AF' }}>{fmtDate(e.created_at)}</div>
-                  </div>
-                  <span className="text-xs px-2 py-1 rounded-full shrink-0"
-                    style={{ background: 'rgba(0,0,0,0.03)', color: STATUS_COLOR[e.status] || '#6B7280', border: '1px solid rgba(0,0,0,0.05)' }}>
-                    {buyerStatus(e.status).label}
-                  </span>
-                </div>
-                <p className="mt-3 text-xs text-slate-600">Next Step: {buyerStatus(e.status).next}</p>
-              </div>
-            )
-          })}
-        </div>
-      )}
-
-      {/* ── SAVED ── */}
       {tab === 'saved' && (
         <div className="flex flex-col gap-3">
           {savedProperties.length === 0 ? (
