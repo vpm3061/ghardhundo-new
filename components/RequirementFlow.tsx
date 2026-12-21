@@ -38,47 +38,96 @@ export default function RequirementFlow({
   function navigate(next: number) {
     fail('')
     setStep(next)
-    requestAnimationFrame(() => root.current?.focus())
+    requestAnimationFrame(() => {
+      root.current?.focus()
+      root.current?.closest('dialog')?.scrollTo(0, 0)
+    })
   }
+  const [same, setSame] = useState(true)
+  const [status, setStatus] = useState('')
+  const current = useRef<RequestInfo | undefined>(undefined)
+  const queue = useRef(Promise.resolve())
+  const revision = useRef(0)
+  const previous = useRef('')
   const go = () =>
     location.assign(
       '/thank-you?lead=' + lead?.id + (propertyId ? '&id=' + propertyId : ''),
     )
-  async function send(action: string, details: object = {}) {
-    if (busy) return
-    wait(true)
+  function persist(
+    action: string,
+    details: Record<string, unknown>,
+    advance = false,
+  ) {
+    const version = ++revision.current
+    if (advance) wait(true)
     fail('')
-    try {
-      if (action === 'capture') await captureAttribution()
-      const response = await fetch('/api/market', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          ...details,
-          id: lead?.id || propertyId,
-          action,
-        }),
-      })
-      const result = await response.json()
-      if (!result.ok) throw Error(result.error)
-      if (action === 'skip') {
-        go()
+    setStatus('Saving…')
+    const fingerprint = JSON.stringify([action, details])
+    queue.current = queue.current.then(async () => {
+      try {
+        if (previous.current !== fingerprint) {
+          const op =
+            action === 'contact' && !current.current ? 'capture' : action
+          if (op === 'capture') await captureAttribution()
+          const response = await fetch('/api/market', {
+            method: 'POST',
+            keepalive: true,
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              ...details,
+              id: current.current?.id || propertyId,
+              action: op,
+            }),
+          })
+          const result = await response.json()
+          if (!result.ok) throw Error(result.error || 'Please try again.')
+          if (action === 'skip') {
+            go()
+            return
+          }
+          current.current = { ...current.current, ...result.data }
+          previous.current = fingerprint
+          save(current.current)
+        }
+        if (version === revision.current) {
+          setStatus('Saved')
+          if (advance) navigate(step + 1)
+        }
+      } catch (e) {
+        if (version === revision.current) {
+          setStatus('')
+          fail('Could not save. ' + (e as Error).message)
+        }
+      } finally {
+        if (advance) wait(false)
+      }
+    })
+  }
+  function collect(form: HTMLFormElement, advance = false) {
+    if (busy) return
+    const data = Object.fromEntries(new FormData(form))
+    if (step === 1) {
+      if (
+        !form.matches(':valid') ||
+        !data.consent ||
+        String(data.name).trim().length < 2
+      ) {
+        setStatus('')
         return
       }
-      save({ ...lead, ...result.data })
-      navigate(step + 1)
-    } catch (e) {
-      fail((e as Error).message)
-    } finally {
-      wait(false)
+      persist(
+        'contact',
+        { ...data, consent: true, mobile: data.mobile || data.whatsapp },
+        advance,
+      )
+    } else {
+      const complete = !!(data.timeline && data.funding && data.purpose)
+      persist(complete ? 'answers' : 'progress', data, advance)
     }
   }
   function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
-    void send(step === 1 ? (lead ? 'contact' : 'capture') : 'answers', {
-      ...Object.fromEntries(new FormData(e.currentTarget)),
-      consent: true,
-    })
+    collect(e.currentTarget, true)
   }
   return (
     <section
@@ -105,10 +154,16 @@ export default function RequirementFlow({
         />
         Step {step} of 4
       </div>
+      {step < 3 && status && (
+        <p role="status" className="text-xs font-medium text-emerald-700">
+          {status}
+        </p>
+      )}
       <form
         hidden={step !== 1}
         key="contact"
         className="space-y-3"
+        onChange={(e) => collect(e.currentTarget)}
         onSubmit={submit}
       >
         <label className="block">
@@ -126,12 +181,42 @@ export default function RequirementFlow({
           WhatsApp Mobile Number
           <input
             className={field}
-            name="mobile"
+            name="whatsapp"
             type="tel"
             autoComplete="tel-national"
             required
             pattern="[6-9][0-9]{9}"
             placeholder="10-digit WhatsApp number"
+          />
+        </label>
+        <label className="flex min-h-11 items-center gap-2 font-medium">
+          <input
+            type="checkbox"
+            className="size-5 accent-amber-600"
+            checked={same}
+            onChange={(e) => {
+              setSame(e.target.checked)
+              const form = e.target.form!
+              const checked = e.target.checked
+              const input = form.elements.namedItem(
+                'mobile',
+              ) as HTMLInputElement
+              input.disabled = checked
+            }}
+          />
+          Call number is the same as WhatsApp
+        </label>
+        <label hidden={same}>
+          Call Number
+          <input
+            className={field}
+            name="mobile"
+            type="tel"
+            autoComplete="off"
+            disabled={same}
+            required
+            pattern="[6-9][0-9]{9}"
+            placeholder="10-digit call number"
           />
         </label>
         {!propertyId && (
@@ -156,10 +241,10 @@ export default function RequirementFlow({
           </>
         )}
         <label className="block text-sm">
-          <input required type="checkbox" /> Save my request now, even if I
-          leave. I agree to calls or WhatsApp from Orenzaa and up to three
-          dealers who pay for access. Priority requests go to one verified
-          dealer.
+          <input required name="consent" type="checkbox" /> Save my contact
+          details and answers as I go, even if I leave. I agree to calls or
+          WhatsApp from Orenzaa and up to three dealers who pay for access.
+          Priority requests go to one verified dealer.
         </label>
         <button disabled={busy} className={primary}>
           {busy ? 'Saving…' : 'Save & Continue'}
@@ -169,6 +254,7 @@ export default function RequirementFlow({
         hidden={step !== 2}
         key="questions"
         className="space-y-5"
+        onChange={(e) => collect(e.currentTarget)}
         onSubmit={submit}
       >
         {(lead?.category === 'Rent' ? rent : buy).map(
@@ -200,63 +286,55 @@ export default function RequirementFlow({
         </button>
       </form>
       {step === 3 && lead && (
-        <div className="space-y-4 text-sm leading-6">
-          <h3 className="text-xl font-bold">Priority Verification · ₹99</h3>
-          <p>
-            🛡️ Protected Like Family: Buying or leasing property is a lifetime
-            decision. Just like an elder guides a child, Orenzaa walks beside
-            you at every step—from RERA verification to final keys—with zero
-            pressure.
-          </p>
-          {lead?.ready ? (
+        <div className="space-y-3 text-sm text-slate-700">
+          <h3 className="text-xl font-bold text-slate-950">
+            Choose your callback
+          </h3>
+          {lead.ready ? (
             <>
-              <p>
-                To protect you from spam broker calls and connect you with 1
-                verified senior property specialist, we charge a nominal ₹99
-                Priority Verification Fee.
-              </p>
-              <ul>
-                <li>
-                  ✓ Instant printable priority dossier and estimated costs
-                </li>
-                <li>✓ Listing details and RERA ID when provided</li>
-                <li>✓ Zero-Spam 1 Verified Dealer Call</li>
-              </ul>
-              <p>
-                Optional, non-refundable fee. Costs are estimates from the
-                listing. The official PDF is included only when supplied. This
-                is not a legal title check.
-              </p>
-              <Checkout
-                product="dossier"
-                id={lead.id}
-                label="Pay ₹99 & Unlock Instant Dossier →"
-                onPaid={go}
-              />
+              <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4">
+                <h4 className="mb-2 text-base font-bold text-slate-900">
+                  Priority verification · ₹99
+                </h4>
+                <ul className="space-y-1">
+                  <li>
+                    ✓ Instant PDF with estimated costs and listing details
+                  </li>
+                  <li>✓ Priority callback from one verified dealer</li>
+                </ul>
+                <p className="my-3 text-xs leading-5">
+                  Optional, non-refundable. Official price sheet included when
+                  supplied. Estimates are not a legal title check.
+                </p>
+                <Checkout
+                  product="dossier"
+                  id={lead.id}
+                  label="Pay ₹99 & Unlock Instant Dossier →"
+                  onPaid={go}
+                />
+              </div>
             </>
           ) : (
-            <div className="space-y-2">
-              <button
-                type="button"
-                disabled
-                className={primary + ' opacity-60'}
-              >
-                Pay ₹99 · Dossier Coming Soon
-              </button>
-              <p>
-                A priced property listing is required for a dossier. You can still request
-                a free callback.
-              </p>
-            </div>
+            <p>
+              Choose a priced property listing for a priority dossier. You can
+              still request a free callback.
+            </p>
           )}
           <button
             type="button"
-            className="min-h-11 w-full underline"
+            className="min-h-12 w-full rounded-xl border border-slate-300 bg-white px-2 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50"
             disabled={busy}
-            onClick={() => send('skip')}
+            onClick={() => persist('skip', {}, true)}
           >
-            Skip ₹99 &amp; Request Normal Callback →
+            {busy
+              ? 'Saving…'
+              : lead.ready
+                ? 'Skip ₹99 & Request Free Callback →'
+                : 'Request Free Callback →'}
           </button>
+          <p className="text-center text-xs text-slate-500">
+            Protected Like Family · No pressure to pay
+          </p>
         </div>
       )}
       {error && (

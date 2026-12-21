@@ -16,7 +16,7 @@ export async function POST(req: Request) {
     const ticket =
       jar.get('orz_request')?.value ||
       randomUUID() + randomUUID().replaceAll('-', '').slice(0, 28)
-    if (b.action === 'contact' || b.action === 'answers') {
+    if (['contact', 'answers', 'progress'].includes(b.action)) {
       const { data, error } = await db.rpc('edit_callback', {
         b: { ...b, ticket },
       })

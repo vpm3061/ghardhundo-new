@@ -12,10 +12,12 @@ for k in 1..6 loop
  x:=jsonb_build_object('id',prop,'mobile','900000000'||k,'name','Tester','consent',true,'ticket',repeat('a',64),'token',case when k<6 then tok end);
  l:=(public.marketplace('capture',x)->>'id')::uuid;
  x:=x||jsonb_build_object('id',l,'timeline','Within 15 Days','funding','Self-Funded / Ready Capital','purpose','Investment','order','test'||k,'payment','pay'||k,'secret','local-test');
+ perform public.edit_callback((x-'purpose'-'funding')||'{"action":"progress"}');
+ if not exists(select from orenzaa_private.market where id=l and body->>'timeline'='Within 15 Days' and body->>'tier'='COLD') then raise exception 'Progress missing';end if;
  perform public.edit_callback(x||'{"action":"answers"}');
- perform public.edit_callback(x||'{"action":"contact","name":"Edited Buyer"}');
+ perform public.edit_callback(x||'{"action":"contact","name":"Edited Buyer","whatsapp":"9888888888"}');
  perform public.edit_callback(x||'{"action":"answers","purpose":"Self-Use"}');
- if not exists(select from orenzaa_private.market where id=l and body->>'purpose'='Self-Use' and body->>'name'='Edited Buyer') then raise exception 'Edits failed';end if;
+ if not exists(select from orenzaa_private.market where id=l and body->>'purpose'='Self-Use' and body->>'name'='Edited Buyer' and body->>'whatsapp'='9888888888') then raise exception 'Edits failed';end if;
  begin
   perform public.edit_callback(x||jsonb_build_object('ticket',repeat('c',64)));
   raise exception 'Invalid ticket accepted';

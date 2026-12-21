@@ -81,7 +81,12 @@ export function Checkout({
       lock(false)
     }
   }
+  const checkoutButton = useRef<HTMLButtonElement>(null)
   async function start() {
+    const dialog = checkoutButton.current?.closest('dialog')
+    function restore() {
+      if (dialog?.isConnected && !dialog.open) dialog.showModal()
+    }
     lock(true)
     set('')
     try {
@@ -106,13 +111,24 @@ export function Checkout({
           Razorpay: new (o: object) => { open: () => void }
         }
       ).Razorpay
-      new Gateway({
+      const gateway = new Gateway({
         ...order,
         name: 'Orenzaa',
-        handler: verify,
-        modal: { ondismiss: () => lock(false) },
-      }).open()
+        handler: (result: Fields) => {
+          restore()
+          void verify(result)
+        },
+        modal: {
+          ondismiss: () => {
+            restore()
+            lock(false)
+          },
+        },
+      })
+      dialog?.close()
+      gateway.open()
     } catch (e) {
+      restore()
       set((e as Error).message)
       lock(false)
     }
@@ -121,7 +137,12 @@ export function Checkout({
     <div>
       <button
         type="button"
-        className={button}
+        ref={checkoutButton}
+        className={
+          product === 'dossier'
+            ? 'min-h-14 w-full rounded-xl bg-orange-700 px-3 py-4 text-base font-bold text-white shadow-md hover:bg-orange-800 disabled:opacity-60'
+            : button
+        }
         disabled={busy || paid}
         onClick={start}
       >
@@ -183,6 +204,7 @@ type Snapshot = {
     tier: string
     category: string
     budget: string
+    whatsapp?: string
     phone: string
     paid: boolean
     exclusive: boolean
@@ -1140,7 +1162,8 @@ export default function Market({
                       {admin && (
                         <>
                           <p>
-                            {raw?.name} · {raw?.phone} · {raw?.timeline} ·{' '}
+                            {raw?.name} · Call {raw?.phone} · WhatsApp{' '}
+                            {raw?.whatsapp || raw?.phone} · {raw?.timeline} ·{' '}
                             {raw?.funding} · {raw?.partner || 'Direct'} ·{' '}
                             {l.state}
                           </p>
@@ -1162,7 +1185,7 @@ export default function Market({
                               className={button + ' !bg-emerald-700'}
                               href={
                                 'https://wa.me/91' +
-                                l.phone +
+                                (l.whatsapp || l.phone) +
                                 '?text=' +
                                 encodeURIComponent(
                                   'Hello, I am following up on your Orenzaa enquiry for ' +
