@@ -16,6 +16,13 @@ export async function POST(req: Request) {
     const ticket =
       jar.get('orz_request')?.value ||
       randomUUID() + randomUUID().replaceAll('-', '').slice(0, 28)
+    if (b.action === 'contact' || b.action === 'answers') {
+      const { data, error } = await db.rpc('edit_callback', {
+        b: { ...b, ticket },
+      })
+      if (error) return Response.json({ error: error.message }, { status: 400 })
+      return Response.json({ ok: true, data })
+    }
     if (['capture', 'qualify', 'skip'].includes(b.action)) {
       const { data, error } = await db.rpc('marketplace', {
         op: b.action,

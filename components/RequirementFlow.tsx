@@ -1,5 +1,5 @@
 ﻿'use client'
-import { useState } from 'react'
+import { useState, useRef } from 'react'
 import { captureAttribution } from '@/lib/referral-client'
 import { Checkout } from './Market'
 
@@ -33,7 +33,13 @@ export default function RequirementFlow({
   const [lead, save] = useState<RequestInfo>(),
     [busy, wait] = useState(false),
     [error, fail] = useState('')
-  const step = !lead ? 1 : lead.ready === undefined ? 2 : 3
+  const [step, setStep] = useState(1)
+  const root = useRef<HTMLElement>(null)
+  function navigate(next: number) {
+    fail('')
+    setStep(next)
+    requestAnimationFrame(() => root.current?.focus())
+  }
   const go = () =>
     location.assign(
       '/thank-you?lead=' + lead?.id + (propertyId ? '&id=' + propertyId : ''),
@@ -60,6 +66,7 @@ export default function RequirementFlow({
         return
       }
       save({ ...lead, ...result.data })
+      navigate(step + 1)
     } catch (e) {
       fail((e as Error).message)
     } finally {
@@ -68,15 +75,29 @@ export default function RequirementFlow({
   }
   function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
-    void send(step === 1 ? 'capture' : 'qualify', {
+    void send(step === 1 ? (lead ? 'contact' : 'capture') : 'answers', {
       ...Object.fromEntries(new FormData(e.currentTarget)),
       consent: true,
     })
   }
   return (
-    <section className="space-y-4 text-slate-900">
+    <section
+      ref={root}
+      tabIndex={-1}
+      className="space-y-4 text-slate-900 outline-none"
+    >
       <strong>{propertyTitle}</strong>
       <div className="flex items-center gap-3 text-sm">
+        {step > 1 && (
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => navigate(step - 1)}
+            className="min-h-11 shrink-0 rounded-xl border border-slate-300 px-4 font-semibold hover:bg-slate-50"
+          >
+            ← Back
+          </button>
+        )}
         <progress
           className="min-w-0 flex-1 accent-amber-500"
           max={4}
@@ -84,95 +105,101 @@ export default function RequirementFlow({
         />
         Step {step} of 4
       </div>
-      {step === 1 && (
-        <form key="contact" className="space-y-3" onSubmit={submit}>
-          <label className="block">
-            Full Name
-            <input
+      <form
+        hidden={step !== 1}
+        key="contact"
+        className="space-y-3"
+        onSubmit={submit}
+      >
+        <label className="block">
+          Full Name
+          <input
+            className={field}
+            name="name"
+            required
+            minLength={2}
+            maxLength={80}
+            autoComplete="name"
+          />
+        </label>
+        <label className="block">
+          WhatsApp Mobile Number
+          <input
+            className={field}
+            name="mobile"
+            type="tel"
+            autoComplete="tel-national"
+            required
+            pattern="[6-9][0-9]{9}"
+            placeholder="10-digit WhatsApp number"
+          />
+        </label>
+        {!propertyId && (
+          <>
+            <select
+              name="category"
+              aria-label="Requirement type"
               className={field}
-              name="name"
-              required
-              minLength={2}
-              maxLength={80}
-              autoComplete="name"
-            />
-          </label>
-          <label className="block">
-            WhatsApp Mobile Number
+            >
+              <option value="Sale">Buy · ₹1.5–3 Cr</option>
+              <option value="Luxury">Buy · ₹3 Cr+</option>
+              <option>Rent</option>
+            </select>
             <input
-              className={field}
-              name="mobile"
-              type="tel"
-              autoComplete="tel-national"
               required
-              pattern="[6-9][0-9]{9}"
-              placeholder="10-digit WhatsApp number"
+              name="city"
+              aria-label="City"
+              maxLength={60}
+              placeholder="Preferred city"
+              className={field}
             />
-          </label>
-          {!propertyId && (
-            <>
-              <select
-                name="category"
-                aria-label="Requirement type"
-                className={field}
-              >
-                <option value="Sale">Buy · ₹1.5–3 Cr</option>
-                <option value="Luxury">Buy · ₹3 Cr+</option>
-                <option>Rent</option>
-              </select>
-              <input
-                required
-                name="city"
-                aria-label="City"
-                maxLength={60}
-                placeholder="Preferred city"
-                className={field}
-              />
-            </>
-          )}
-          <label className="block text-sm">
-            <input required type="checkbox" /> Save my request now, even if I
-            leave. I agree to calls or WhatsApp from Orenzaa and up to three
-            dealers who pay for access. Priority requests go to one verified
-            dealer.
-          </label>
-          <button disabled={busy} className={primary}>
-            {busy ? 'Saving…' : 'Save & Continue'}
-          </button>
-        </form>
-      )}
-      {step === 2 && (
-        <form key="questions" className="space-y-5" onSubmit={submit}>
-          {(lead?.category === 'Rent' ? rent : buy).map(
-            ([title, ...choices], i) => (
-              <fieldset key={title}>
-                <legend className="mb-2 font-bold">{title}</legend>
-                <div className="flex flex-wrap gap-2">
-                  {choices.map((c) => (
-                    <label
-                      key={c}
-                      className="flex min-h-11 flex-auto cursor-pointer items-center gap-2 rounded-xl border p-3 text-sm has-checked:border-amber-500 has-checked:bg-amber-50"
-                    >
-                      <input
-                        type="radio"
-                        className="accent-amber-600"
-                        required
-                        name={['timeline', 'funding', 'purpose'][i]}
-                        value={c}
-                      />
-                      {c}
-                    </label>
-                  ))}
-                </div>
-              </fieldset>
-            ),
-          )}
-          <button disabled={busy} className={primary}>
-            Continue
-          </button>
-        </form>
-      )}
-      {step === 3 && (
+          </>
+        )}
+        <label className="block text-sm">
+          <input required type="checkbox" /> Save my request now, even if I
+          leave. I agree to calls or WhatsApp from Orenzaa and up to three
+          dealers who pay for access. Priority requests go to one verified
+          dealer.
+        </label>
+        <button disabled={busy} className={primary}>
+          {busy ? 'Saving…' : 'Save & Continue'}
+        </button>
+      </form>
+      <form
+        hidden={step !== 2}
+        key="questions"
+        className="space-y-5"
+        onSubmit={submit}
+      >
+        {(lead?.category === 'Rent' ? rent : buy).map(
+          ([title, ...choices], i) => (
+            <fieldset key={title}>
+              <legend className="mb-2 font-bold">{title}</legend>
+              <div className="flex flex-wrap gap-2">
+                {choices.map((c) => (
+                  <label
+                    key={c}
+                    className="flex min-h-11 flex-auto cursor-pointer items-center gap-2 rounded-xl border p-3 text-sm has-checked:border-amber-500 has-checked:bg-amber-50"
+                  >
+                    <input
+                      type="radio"
+                      className="accent-amber-600"
+                      required
+                      name={['timeline', 'funding', 'purpose'][i]}
+                      value={c}
+                    />
+                    {c}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          ),
+        )}
+        <button disabled={busy} className={primary}>
+          Continue
+        </button>
+      </form>
+      {step === 3 && lead && (
         <div className="space-y-4 text-sm leading-6">
           <h3 className="text-xl font-bold">Priority Verification · ₹99</h3>
           <p>
@@ -207,10 +234,19 @@ export default function RequirementFlow({
               />
             </>
           ) : (
-            <p>
-              A reviewed dossier is unavailable for this request. Your normal
-              callback is free.
-            </p>
+            <div className="space-y-2">
+              <button
+                type="button"
+                disabled
+                className={primary + ' opacity-60'}
+              >
+                Pay ₹99 · Dossier Coming Soon
+              </button>
+              <p>
+                The reviewed dossier is not available yet. You can still request
+                a free callback.
+              </p>
+            </div>
           )}
           <button
             type="button"

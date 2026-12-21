@@ -51,6 +51,7 @@ for u in select id from public.profiles where expert_registered limit 1 loop
 end loop;
 end $$;select true ok;rollback;`)
   console.log('Guest and exclusive pricing passed')
+  await db.exec(read('20261221121500_edit_callback'))
   await db.exec(fs.readFileSync('tests/priority.sql', 'utf8').trim())
   console.log('Referral splits, dealer cap and monthly reward passed')
   await db.close()
