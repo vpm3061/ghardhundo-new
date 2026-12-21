@@ -302,8 +302,12 @@ export default function RequirementFlow({
                   </li>
                   <li>✓ Priority callback from one verified dealer</li>
                 </ul>
-                <p className="my-3 text-xs leading-5">
-                  Optional, non-refundable. Official price sheet included when
+                <p className="mt-3 text-sm font-medium leading-5 text-slate-900">
+                  The optional ₹99 fee helps reduce unwanted calls for you and
+                  spam enquiries for dealers.
+                </p>
+                <p className="my-2 text-xs leading-5">
+                  The fee is non-refundable. Official price sheet included when
                   supplied. Estimates are not a legal title check.
                 </p>
                 <Checkout
