@@ -1,4 +1,5 @@
-﻿'use client'
+'use client'
+import { usePriceSheet } from '@/components/PriceSheet'
 import Dashboard, { useDashboard, type Mode } from './Dashboard'
 import toast from 'react-hot-toast'
 import { useCallback, useEffect, useState, useRef } from 'react'
@@ -157,6 +158,7 @@ type Snapshot = {
     title: string
     state: string
     paid: boolean
+    official?: boolean
     downloaded: boolean
   }[]
   balance: number
@@ -224,6 +226,7 @@ export default function Market({
   saved?: number
   enquiries?: number
 }) {
+  const sheet = usePriceSheet()
   const nav = useDashboard(mode),
     tab = nav.current
   const [profile, identify] = useState<Record<string, string>>({})
@@ -329,6 +332,7 @@ export default function Market({
         }))
       }
       if (!res.error && op === 'submit') {
+        await sheet.upload(res.data)
         offer(res.data)
         upload([])
         dialog.current?.showModal()
@@ -587,6 +591,14 @@ export default function Market({
                         Download dossier PDF
                       </a>
                     )}
+                    {e.paid && e.official && (
+                      <a
+                        className={button}
+                        href={'/brochure/' + e.id + '?file=official'}
+                      >
+                        Download official PDF
+                      </a>
+                    )}
                   </article>
                 ))
               ) : (
@@ -659,6 +671,7 @@ export default function Market({
                   Upload two to four photos. Minimum sale price ₹1.5 Cr. Minimum
                   monthly rent ₹25,000.
                 </p>
+                {sheet.field}
                 <PhotoUpload photos={photos} setPhotos={upload} maxFiles={4} />
                 {form(
                   'Submit for approval',
@@ -885,7 +898,9 @@ export default function Market({
                         {u.name} ·{' '}
                         {u.accountState === 'pending'
                           ? 'Pending onboarding'
-                          : u.role === 'expert' ? 'Property Dealer' : u.role}{' '}
+                          : u.role === 'expert'
+                            ? 'Property Dealer'
+                            : u.role}{' '}
                         {u.partner}
                       </strong>
                       <p>{u.kyc}</p>
@@ -976,41 +991,7 @@ export default function Market({
             )}
             {admin && tab === 'Tools' && (
               <section className={panel}>
-                <h2>Review priority dossiers</h2>
-                {form(
-                  'Publish reviewed dossier',
-                  <>
-                    <select required name="id" aria-label="Property">
-                      {items
-                        .filter((p) => p.is_active)
-                        .map((p) => (
-                          <option key={p.id} value={p.id}>
-                            {p.title}
-                          </option>
-                        ))}
-                    </select>
-                    <input
-                      required
-                      name="source"
-                      placeholder="Official price sheet reference"
-                    />
-                    <input
-                      required
-                      type="number"
-                      min="0"
-                      step="0.01"
-                      name="charges"
-                      placeholder="All additional charges ₹"
-                    />
-                    <textarea
-                      required
-                      minLength={10}
-                      name="summary"
-                      placeholder="RERA and paper review summary"
-                    />
-                  </>,
-                  { action: 'document' },
-                )}
+                <h2>Training videos and announcements</h2>
                 {data.rows
                   .filter((r) => r.kind === 'tip')
                   .map((r) => (

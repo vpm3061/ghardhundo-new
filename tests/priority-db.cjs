@@ -10,7 +10,7 @@ create table auth.users(id uuid,email text);
 create function auth.uid() returns uuid language sql as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
 create function orenzaa_private.expert_admin() returns boolean language sql as $$select exists(select from auth.users where id=auth.uid() and email='tellitorg1@gmail.com')$$;
 create table profiles(id uuid primary key,role text,signup_role text,is_partner boolean,partner_id text,expert_registered boolean,full_name text,email text,verification_status text,city text,operating_locations text,business_name text,rera_number text);
-create table properties(id uuid primary key default gen_random_uuid(),title text,listing_intent text,is_active boolean,price_min numeric,monthly_rent numeric,rera_number text,city text,created_by uuid,media_review_status text);
+create table properties(id uuid primary key default gen_random_uuid(),title text,listing_intent text,is_active boolean,price_min numeric,monthly_rent numeric,rera_number text,city text,created_by uuid,listed_by uuid,status text,property_pillar text,property_category text,locality text,sector text,super_area numeric,carpet_area numeric,plot_area_sqyard numeric,maintenance_estimate numeric,legal_fees_estimate numeric,government_charges_estimate numeric,other_charges_estimate numeric,security_deposit_amount numeric,media_review_status text);
 create table orenzaa_private.partner_members(user_id uuid,full_name text);
 create table orenzaa_private.partner_kyc(user_id uuid,status text);
 create table orenzaa_private.referral_tokens(token uuid,partner_id text,expires_at timestamptz);
@@ -52,6 +52,7 @@ end loop;
 end $$;select true ok;rollback;`)
   console.log('Guest and exclusive pricing passed')
   await db.exec(read('20261221121500_edit_callback'))
+  await db.exec(read('20261221124500_auto_dossier'))
   await db.exec(fs.readFileSync('tests/priority.sql', 'utf8').trim())
   console.log('Referral splits, dealer cap and monthly reward passed')
   await db.close()

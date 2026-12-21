@@ -1,4 +1,5 @@
-﻿'use client'
+'use client'
+import {usePriceSheet} from '@/components/PriceSheet'
 import PropertyLocationFields from '@/components/PropertyLocationFields'
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
@@ -76,6 +77,7 @@ function toWizardForm(p: Property): WizardForm {
 export default function PropertyEditClient({ property }: { property: Property }) {
   const router = useRouter()
   const dashboardPath = property.listing_type === 'builder' ? '/builder' : property.listing_type === 'owner' ? '/owner/list' : '/expert'
+  const sheet=usePriceSheet()
   const [form, setForm] = useState<WizardForm>(toWizardForm(property))
   const pillar = (form.pillar || property.property_pillar || 'residential') as PropertyPillar
   const [isActive, setIsActive] = useState(property.is_active)
@@ -184,6 +186,7 @@ export default function PropertyEditClient({ property }: { property: Property })
       const { error: contactError } = await supabase.rpc('set_my_property_contact', { p_property_id: property.id, p_owner_contact: form.owner_contact })
       if (contactError) { setMsg(contactError.message); return }
     }
+    await sheet.upload(property.id)
     toast.success('Listing updated successfully')
     router.push(dashboardPath)
     router.refresh()
@@ -198,6 +201,7 @@ export default function PropertyEditClient({ property }: { property: Property })
         <div>
           <label className="text-xs font-700 uppercase tracking-wider mb-1.5 block" style={{ color: '#9CA3AF' }}>Original site photos (2–4 for new or changed photos)</label>
           <p className="mb-2 text-xs text-slate-500">Existing photos stay as-is when unchanged. JPG/JPEG, PNG or WEBP; maximum 5 MB each.</p>
+          {sheet.field}
           <PhotoUpload photos={form.photos} setPhotos={v => setF('photos', v)} maxFiles={Math.max(4, originalPhotos.length)} />
         </div>
         <div>

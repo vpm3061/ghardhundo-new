@@ -1,4 +1,5 @@
 'use client'
+import {usePriceSheet} from '@/components/PriceSheet'
 import PropertyLocationFields from '@/components/PropertyLocationFields'
 import { useState, useEffect } from 'react'
 import { useRouter, useParams } from 'next/navigation'
@@ -33,6 +34,7 @@ export default function EditPropertyPage() {
   const id        = params.id as string
   const supabase  = createClient()
 
+  const sheet=usePriceSheet()
   const [loading, setLoading] = useState(true)
   const [saving,  setSaving]  = useState(false)
   const [photos,  setPhotos]  = useState<string[]>([])
@@ -177,6 +179,7 @@ export default function EditPropertyPage() {
         return
       }
 
+      await sheet.upload(id)
       toast.success('Property saved!')
       router.push('/admin/properties')
       router.refresh()
@@ -216,6 +219,7 @@ export default function EditPropertyPage() {
           Original site photos ({photos.length}/{Math.max(4, originalPhotos.length)})
         </h2>
         <p className="text-xs text-slate-500">Use JPG/JPEG, PNG or WEBP, maximum 5 MB each. New or changed photo sets allow 2–4 photos; existing photo sets stay untouched unless edited.</p>
+        {sheet.field}
         <PhotoUpload photos={photos} setPhotos={updatePhotos} maxFiles={Math.max(4, originalPhotos.length)} />
       </section>
 

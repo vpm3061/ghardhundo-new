@@ -6,7 +6,7 @@ insert into profiles(id,is_partner,partner_id)values(u,true,'ORZ-QA-1000');
 insert into orenzaa_private.referral_tokens values(tok,'ORZ-QA-1000',now()+interval '90 days');
 insert into properties(id,title,listing_intent,is_active,price_min,rera_number)values(prop,'Demo','sale',true,30000000,'QA');
 perform set_config('request.jwt.claim.sub',adm::text,true);
-perform public.marketplace('admin',jsonb_build_object('action','document','id',prop,'charges',1000,'source','Fixture','summary','Reviewed example'));
+update properties set super_area=800,property_pillar='commercial' where id=prop;
 for k in 1..6 loop
  perform set_config('request.jwt.claim.sub','',true);
  x:=jsonb_build_object('id',prop,'mobile','900000000'||k,'name','Tester','consent',true,'ticket',repeat('a',64),'token',case when k<6 then tok end);
@@ -20,9 +20,28 @@ for k in 1..6 loop
   perform public.edit_callback(x||jsonb_build_object('ticket',repeat('c',64)));
   raise exception 'Invalid ticket accepted';
  exception when others then if sqlerrm<>'This request can no longer be edited.' then raise;end if;end;
+ begin
+  perform public.marketplace('receipt',x);
+  raise exception 'Early receipt';
+ exception when others then if sqlerrm<>'Request expired or unavailable' then raise;end if;end;
  perform public.marketplace('reserve',x);
  perform public.marketplace('bind',x);
  perform public.marketplace('paid',x);
+ if public.marketplace('receipt',x)->>'super' is distinct from '800' then raise exception 'Missing area';end if;
+ if k=1 then
+  begin
+   perform public.upload_price_sheet(prop,encode(convert_to('%PDF-1.4 %%EOF','UTF8'),'base64'));
+   raise exception 'Guest upload accepted';
+  exception when others then if sqlerrm<>'Listing access required' then raise;end if;end;
+  perform set_config('request.jwt.claim.sub',adm::text,true);
+  perform public.upload_price_sheet(prop,encode(convert_to('%PDF-1.4 %%EOF','UTF8'),'base64'));
+  perform set_config('request.jwt.claim.sub','',true);
+  begin
+   perform public.marketplace('download',x||jsonb_build_object('ticket',repeat('e',64),'file','official'));
+   raise exception 'Wrong browser downloaded attachment';
+  exception when others then if sqlerrm<>'Request unavailable' then raise;end if;end;
+  if public.marketplace('download',x||'{"file":"official"}') is null then raise exception 'Missing optional PDF';end if;
+ end if;
  perform public.marketplace('paid',x);
  perform public.marketplace('download',x);
  if k=1 then

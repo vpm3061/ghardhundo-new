@@ -217,14 +217,15 @@ export default function RequirementFlow({
               </p>
               <ul>
                 <li>
-                  ✓ Instant Official Price Sheet &amp; All-Inclusive Cost PDF
+                  ✓ Instant printable priority dossier and estimated costs
                 </li>
-                <li>✓ UP-RERA &amp; Paper Verification Summary</li>
+                <li>✓ Listing details and RERA ID when provided</li>
                 <li>✓ Zero-Spam 1 Verified Dealer Call</li>
               </ul>
               <p>
-                Optional, non-refundable fee. The document review is a summary
-                and does not guarantee legal title.
+                Optional, non-refundable fee. Costs are estimates from the
+                listing. The official PDF is included only when supplied. This
+                is not a legal title check.
               </p>
               <Checkout
                 product="dossier"
@@ -243,7 +244,7 @@ export default function RequirementFlow({
                 Pay ₹99 · Dossier Coming Soon
               </button>
               <p>
-                The reviewed dossier is not available yet. You can still request
+                A priced property listing is required for a dossier. You can still request
                 a free callback.
               </p>
             </div>

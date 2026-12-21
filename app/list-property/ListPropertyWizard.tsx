@@ -1,4 +1,5 @@
-﻿'use client'
+'use client'
+import {usePriceSheet} from '@/components/PriceSheet'
 import PropertyLocationFields from '@/components/PropertyLocationFields'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
@@ -24,6 +25,7 @@ type Props = {
 type Step = 1 | 2
 
 export default function ListPropertyWizard({ userId, initialRole, expertRegistered, initialStep }: Props) {
+  const sheet=usePriceSheet()
   const router = useRouter()
   const [step, setStep] = useState<Step>((initialStep as Step | undefined) ?? 1)
   const [persona] = useState<Persona>(initialRole ?? 'expert')
@@ -135,6 +137,7 @@ export default function ListPropertyWizard({ userId, initialRole, expertRegister
     setMsg('')
     setSaving(true)
     const { data: inserted, error } = await insertProperty()
+    if(inserted)await sheet.upload(inserted.id)
     setSaving(false)
     if (error) { setMsg(error.message); return }
     if (form.owner_contact.trim()) {
@@ -208,6 +211,7 @@ export default function ListPropertyWizard({ userId, initialRole, expertRegister
           <div>
             <label className="text-xs font-700 uppercase tracking-wider mb-1.5 block" style={{ color: '#9CA3AF' }}>Original property photos (2–4)</label>
             <p className="mb-2 text-xs text-slate-500">Use clear photos of the actual property. JPG/JPEG, PNG or WEBP; maximum 5 MB each.</p>
+            {sheet.field}
             <PhotoUpload photos={form.photos} setPhotos={v => setF('photos', v)} maxFiles={4} />
           </div>
           <div>

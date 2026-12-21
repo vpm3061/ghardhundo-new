@@ -1,3 +1,4 @@
+import { estimate, disclaimer } from '@/lib/dossier'
 import { cookies } from 'next/headers'
 import { createClient } from '@/lib/supabase/server'
 import { propertyPath } from '@/lib/property-sharing'
@@ -34,24 +35,41 @@ export default async function Thanks({
         steps.
       </p>
       {receipt && (
-        <p>
-          Reviewed cost including additional charges ₹
-          {(Number(receipt.base) + Number(receipt.charges)).toLocaleString(
-            'en-IN',
+        <section className="space-y-3 rounded-2xl border bg-white p-5">
+          <h2 className="text-xl font-bold">
+            Orenzaa Verified Priority Dossier
+          </h2>
+          <strong>{receipt.title}</strong>
+          {estimate(receipt).rows.map(([label, value]) => (
+            <div key={label} className="border-b py-2">
+              <p className="text-sm text-slate-600">{label}</p>
+              <p className="font-semibold">{value}</p>
+            </div>
+          ))}
+          <p className="text-sm">
+            Rates vary by location, property type and completion status.{' '}
+            {disclaimer}
+          </p>
+          <a
+            className="block rounded-xl bg-slate-900 p-3 text-center text-white"
+            href={'/brochure/' + lead}
+          >
+            Download Priority Dossier (PDF)
+          </a>
+          {receipt.official && (
+            <a
+              className="block rounded-xl border p-3 text-center"
+              href={'/brochure/' + lead + '?file=official'}
+            >
+              Download Official Price Sheet (PDF)
+            </a>
           )}
-        </p>
+        </section>
       )}
       {p && (
         <>
           <h2 className="font-bold">{p.title}</h2>
-          {receipt && (
-            <a
-              className="inline-block rounded-xl bg-orange-600 p-3 text-white"
-              href={'/brochure/' + lead}
-            >
-              Download Priority Dossier (PDF)
-            </a>
-          )}
+
           {p.listing_intent === 'rent' ? (
             <p>
               Monthly rent ₹{p.monthly_rent?.toLocaleString('en-IN')} · Deposit{' '}
@@ -59,7 +77,8 @@ export default async function Thanks({
             </p>
           ) : (
             <Emi
-              price={p.price_min}
+              summaryShown={!!receipt}
+              price={receipt?.base ?? p.price_min}
               charges={[
                 p.gst_estimate,
                 p.stamp_duty_estimate,

@@ -1,4 +1,5 @@
-﻿'use client'
+'use client'
+import {usePriceSheet} from '@/components/PriceSheet'
 import PropertyLocationFields from '@/components/PropertyLocationFields'
 import { useState, useTransition } from 'react'
 import { createClient } from '@/lib/supabase/client'
@@ -129,6 +130,7 @@ function Chip({ active, onClick, children }: { active: boolean; onClick: () => v
 }
 
 export default function PropertiesManageClient({ properties }: { properties: Property[] }) {
+  const sheet=usePriceSheet()
   const [showForm, setShowForm] = useState(false)
   const [editId, setEditId] = useState<string | null>(null)
   const [category, setCategory] = useState<Category | null>(null)
@@ -137,14 +139,14 @@ export default function PropertiesManageClient({ properties }: { properties: Pro
   const [isPending, startTransition] = useTransition()
   const router = useRouter()
 
-  const openAdd = () => { setForm(EMPTY_FORM); setCategory(null); setEditId(null); setShowForm(true) }
+  const openAdd = () => { setForm(EMPTY_FORM); setCategory(null); setEditId(null); sheet.clear(); setShowForm(true) }
 
   const openEdit = async (p: Property) => {
     const base = toFormState(p)
     setForm(base)
     setCategory(p.property_category)
     setEditId(p.id)
-    setShowForm(true)
+    sheet.clear(); setShowForm(true)
 
     try {
       const { data: contact } = await createClient().rpc('get_my_property_contact', { p_property_id: p.id })
@@ -230,7 +232,7 @@ export default function PropertiesManageClient({ properties }: { properties: Pro
     })
     setCategory(parsedCategory)
     setEditId(null)
-    setShowForm(true)
+    sheet.clear(); setShowForm(true)
   }
 
   const handleDelete = (id: string) => {
@@ -339,6 +341,7 @@ export default function PropertiesManageClient({ properties }: { properties: Pro
       }
 
       if (propertyId) {
+        await sheet.upload(propertyId)
         if (form.owner_contact.trim()) {
           const { error: contactError } = await supabase.rpc('set_my_property_contact', { p_property_id: propertyId, p_owner_contact: form.owner_contact })
           if (contactError) { toast.error('Contact update failed: ' + contactError.message); return }
@@ -522,6 +525,7 @@ export default function PropertiesManageClient({ properties }: { properties: Pro
               <div>
                 <SectionLabel>Original site photos (2–4 for new or changed photos)</SectionLabel>
                 <p className="mb-2 text-xs text-slate-500">Existing photos stay unchanged unless you edit them. JPG/JPEG, PNG or WEBP; maximum 5 MB each.</p>
+                {sheet.field}
                 <PhotoUpload photos={form.photos} setPhotos={urls => set('photos', urls)} maxFiles={Math.max(4, existingListingPhotos.length)} />
               </div>
               <div>
