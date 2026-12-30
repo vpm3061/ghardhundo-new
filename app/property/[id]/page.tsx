@@ -2,6 +2,7 @@
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 import { createClient as createSupabaseClient } from '@supabase/supabase-js'
+import PropertyShelf, {Compare} from '@/components/PropertyShelf'
 import Navbar from '@/components/Navbar'
 import MobileNav from '@/components/MobileNav'
 import EMICalculator from '@/components/EMICalculator'
@@ -163,7 +164,7 @@ export default async function PropertyDetailPage({ params }: { params: Promise<{
   return (
     <>
       <ViewTracker propertyId={p.id} userId={user?.id ?? null} />
-      <Navbar />
+      <Navbar /><div className="mx-auto max-w-7xl px-4 pt-3"><Compare id={p.id}/></div>
       <main className="max-w-7xl mx-auto px-4 sm:px-6 py-8 pb-28 md:pb-12">
         {/* Breadcrumb */}
         <div className="flex items-center gap-2 text-sm text-[#6B7280] mb-6">
@@ -376,7 +377,7 @@ export default async function PropertyDetailPage({ params }: { params: Promise<{
             </div>
           </div>
         </div>
-      </main>
+      <PropertyShelf view={p.id}/></main>
       <MobileNav />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd({
         '@context': 'https://schema.org',

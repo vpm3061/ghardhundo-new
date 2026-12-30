@@ -1,5 +1,6 @@
 'use client'
 import { propertyPath } from '@/lib/property-sharing'
+import {Compare} from './PropertyShelf'
 import PhotoBadge from './PhotoBadge'
 import Link from 'next/link'
 import { useEffect, useRef } from 'react'
@@ -159,7 +160,7 @@ export default function PropertyCard({ property, userId, savedIds }: { property:
           )}
         </div>
 
-        {/* Action buttons */}
+        <Compare id={property.id}/>
         <div className="flex gap-2">
           <Link
             href={propertyPath(property.id, property.title)+'?callback=1'}

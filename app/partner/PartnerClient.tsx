@@ -12,6 +12,7 @@ import {
   type PartnerPortal,
 } from '@/lib/partner'
 import type { Property } from '@/lib/supabase/types'
+import PartnerPoster from '@/components/PartnerPoster'
 import PhotoBadge from '@/components/PhotoBadge'
 import TrackedPropertyShare from '@/components/TrackedPropertyShare'
 import {
@@ -188,6 +189,12 @@ export default function PartnerClient({
                       <p className="text-xs text-slate-500">
                         RERA ID: {p.rera_number || 'Not provided'}
                       </p>
+                      <PartnerPoster
+                        p={p}
+                        name={portal.member!.full_name}
+                        partner={portal.partnerId!}
+                        price={price}
+                      />
                       <TrackedPropertyShare
                         imageUrl={p.photos?.[0]}
                         promo={partnerPropertyPromo(p, {

@@ -58,6 +58,18 @@ end $$;select true ok;rollback;`)
   await db.exec("update profiles set city='Lucknow' where expert_registered")
   await db.exec(fs.readFileSync('tests/priority.sql', 'utf8').trim())
   console.log('Referral splits, dealer cap and monthly reward passed')
+  await db.exec('create table property_views(property_id uuid,viewed_at timestamptz);create table property_impressions(property_id uuid,impressed_at timestamptz)')
+  await db.exec(read('20261230120000_discovery_report'))
+  await db.exec(`do $check$ begin
+    begin
+      perform public.discovery_report(7);
+      raise exception 'Unexpected non-admin access';
+    exception when others then if sqlerrm<>'Admin access required' then raise;end if;end;
+    perform set_config('request.jwt.claim.sub',(select id::text from auth.users limit 1),true);
+    insert into property_views values(gen_random_uuid(),now()),(gen_random_uuid(),now()-interval '10 days');
+    if jsonb_array_length(public.discovery_report(7))<>1 or jsonb_array_length(public.discovery_report(30))<>2 then raise exception 'Period error';end if;
+  end $check$;`)
+  console.log('Report periods and admin guard passed')
   await db.close()
 })().catch((e) => {
   console.log(e.message, e.where?.slice(0, 400), e.position)

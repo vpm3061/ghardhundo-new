@@ -1,5 +1,6 @@
 import Link from 'next/link'
 ﻿import { createClient } from '@/lib/supabase/server'
+import PropertyShelf from '@/components/PropertyShelf'
 import Navbar from '@/components/Navbar'
 import MobileNav from '@/components/MobileNav'
 import BannerAd from '@/components/BannerAd'
@@ -26,7 +27,7 @@ export default async function PropertiesPage({ searchParams }: { searchParams: P
 
   return (
     <>
-      <Navbar />
+      <Navbar /><PropertyShelf/>
       <main className="max-w-7xl mx-auto px-4 sm:px-6 py-8 pb-28 md:pb-12">
         <div className="mb-7">
           <div className="mb-4 flex flex-wrap gap-4 font-semibold underline"><Link href="/requirement">Post Property Requirement</Link><Link href="/agreement">Online E-Stamp Rent Agreement @ ₹799</Link><Link href="/owner">List for free</Link></div><nav className="mb-4 flex gap-4"><Link className={intent!=="rent"?"font-bold text-orange-600":""} href="/properties">Buy</Link><Link className={intent==="rent"?"font-bold text-orange-600":""} href="/properties?intent=rent">Rent · ₹25,000+/month</Link></nav><h1 className="font-heading text-3xl font-800 text-[#111827]">Browse Properties</h1>

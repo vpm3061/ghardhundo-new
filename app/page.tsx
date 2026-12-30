@@ -4,6 +4,7 @@ import { pageMetadata, SITE_URL, SITE_DESCRIPTION, jsonLd } from '@/lib/seo'
 
 export const metadata = pageMetadata('Curated Luxury Properties & High-Yield Commercial Spaces — Guided Like Family.', SITE_DESCRIPTION, '/')
 import { GoogleButton } from '@/components/GoogleEntry'
+import PropertyShelf from '@/components/PropertyShelf'
 import Navbar from '@/components/Navbar'
 import ZeroSpamBadge from '@/components/ZeroSpamBadge'
 import MobileNav from '@/components/MobileNav'
@@ -75,7 +76,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* Featured Properties */}
+      <PropertyShelf/>
       <section className="bg-white py-3 px-4">
         <div className="max-w-6xl mx-auto">
           <div className="flex items-end justify-between mb-4">

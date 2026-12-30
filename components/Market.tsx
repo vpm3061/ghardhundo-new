@@ -7,6 +7,7 @@ import { createClient } from '@/lib/supabase/client'
 import { captureAttribution } from '@/lib/referral-client'
 import PhotoUpload from './PhotoUpload'
 import Link from 'next/link'
+import DiscoveryReport from './DiscoveryReport'
 import QRCode from 'react-qr-code'
 
 const button =
@@ -259,12 +260,19 @@ export default function Market({
   saved?: number
   enquiries?: number
 }) {
+  const [query, search] = useState(''),
+    [filter, setLeadFilter] = useState('All'),
+    [people, findPerson] = useState('')
   const sheet = usePriceSheet()
   const nav = useDashboard(mode),
     tab = nav.current
   const [profile, identify] = useState<Record<string, string>>({})
   useEffect(() => {
-    const q = new URLSearchParams(location.search).get('tab')
+    const requested = new URLSearchParams(location.search).get('tab') || ''
+    const q =
+      mode === 'admin'
+        ? requested.slice(0, 1).toUpperCase() + requested.slice(1).toLowerCase()
+        : requested
     if (
       mode === 'partner' &&
       new URLSearchParams(location.search).get('setup') === 'kyc'
@@ -525,6 +533,34 @@ export default function Market({
     ? 'expert'
     : kind || (profile.signup_role === 'builder' ? 'builder' : 'owner')
   const leads = data.leads.filter((l) => !partner || l.partner === code)
+  const shown = admin
+    ? leads.filter((l) => {
+        const raw = data.rows.find((r) => r.id === l.id)?.body
+        return (
+          (filter === 'All' ||
+            filter === l.tier ||
+            (filter === 'Review' && l.review) ||
+            (filter === 'Waiting' &&
+              !l.review &&
+              !l.unlocks &&
+              (l.state === 'pending' || l.state === 'approved')) ||
+            (filter === 'Partner' && l.partner)) &&
+          [
+            l.title,
+            l.city,
+            l.partner,
+            l.id,
+            raw?.name,
+            raw?.phone,
+            raw?.whatsapp,
+            raw?.order,
+          ]
+            .join(' ')
+            .toLowerCase()
+            .includes(query.trim().toLowerCase())
+        )
+      })
+    : leads
   const accounts = (data.users || []).filter(
     (u) => !u.archived && u.accountState !== 'removed',
   )
@@ -710,7 +746,7 @@ export default function Market({
           </form>
         </section>
       )}
-      {admin && (
+      {admin && !nav.sub && (
         <nav className="flex flex-wrap gap-2">
           {(tab === 'Tools'
             ? [
@@ -755,6 +791,56 @@ export default function Market({
               </div>
             )}
 
+            {admin && tab === 'Overview' && (
+              <>
+                <section className={panel}>
+                  <h2 className="font-bold text-lg">Needs attention</h2>
+                  <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
+                    {['Review', 'Waiting'].map((key) => (
+                      <button
+                        key={key}
+                        className="rounded-xl bg-amber-50 p-3 text-left"
+                        onClick={() => {
+                          search('')
+                          setLeadFilter(key)
+                          nav.select('Leads')
+                        }}
+                      >
+                        <strong className="block text-xl">
+                          {
+                            leads.filter((l) =>
+                              key === 'Review'
+                                ? l.review
+                                : !l.review &&
+                                  !l.unlocks &&
+                                  (l.state === 'pending' ||
+                                    l.state === 'approved'),
+                            ).length
+                          }
+                        </strong>
+                        {key === 'Review'
+                          ? 'Payment review'
+                          : 'Awaiting dealer'}
+                      </button>
+                    ))}
+                    <Link
+                      href="/admin/experts"
+                      className="rounded-xl bg-slate-100 p-3"
+                    >
+                      Review dealers →
+                    </Link>
+                    <button
+                      onClick={() => nav.select('Ledger')}
+                      className="rounded-xl bg-slate-100 p-3 text-left"
+                    >
+                      <strong className="block">{money(pendingPay)}</strong>
+                      Pending payouts →
+                    </button>
+                  </div>
+                </section>
+                <DiscoveryReport />
+              </>
+            )}
             {admin && tab === 'Overview' && (
               <div className="grid gap-4 md:grid-cols-2">
                 {['dossier', 'unlock', 'boost', 'agreement'].map((key, i) => (
@@ -1148,53 +1234,71 @@ export default function Market({
                         })}
                       </p>
                     ))}
-                  {accounts.map((u) => (
-                    <article key={u.id} className={panel}>
-                      <strong>
-                        {u.name} ·{' '}
-                        {u.accountState === 'pending'
-                          ? 'Pending onboarding'
-                          : u.role === 'expert'
-                            ? 'Property Dealer'
-                            : u.role}{' '}
-                        {u.partner}
-                      </strong>
-                      <p>{u.kyc}</p>
-                      <div className="flex flex-wrap gap-2">
-                        {action(u.blocked ? 'Unblock' : 'Block account', {
-                          action: 'block',
-                          id: u.id,
-                          blocked: !u.blocked,
-                        })}
-                        <button
-                          className={button}
-                          onClick={() =>
-                            confirm(
-                              'Archive this account and block access? Financial records will be retained.',
-                            ) && run('admin', { action: 'delete', id: u.id })
-                          }
-                        >
-                          Delete account
-                        </button>
-                        {u.role === 'expert' && u.kyc !== 'verified' && (
-                          <Link className="underline" href="/admin/experts">
-                            Review dealer
-                          </Link>
-                        )}
-                        {u.role !== 'expert' &&
-                          u.kyc !== 'verified' &&
-                          action('Verify profile', {
-                            action: 'verify',
+                  <input
+                    className="w-full"
+                    aria-label="Search accounts"
+                    placeholder="Search name, role or partner ID"
+                    value={people}
+                    onChange={(e) => findPerson(e.target.value)}
+                  />
+                  {accounts
+                    .filter((u) =>
+                      [
+                        u.name,
+                        u.role === 'expert' ? 'Property Dealer' : u.role,
+                        u.partner,
+                      ]
+                        .join(' ')
+                        .toLowerCase()
+                        .includes(people.trim().toLowerCase()),
+                    )
+                    .map((u) => (
+                      <article key={u.id} className={panel}>
+                        <strong>
+                          {u.name} ·{' '}
+                          {u.accountState === 'pending'
+                            ? 'Pending onboarding'
+                            : u.role === 'expert'
+                              ? 'Property Dealer'
+                              : u.role}{' '}
+                          {u.partner}
+                        </strong>
+                        <p>{u.kyc}</p>
+                        <div className="flex flex-wrap gap-2">
+                          {action(u.blocked ? 'Unblock' : 'Block account', {
+                            action: 'block',
+                            id: u.id,
+                            blocked: !u.blocked,
+                          })}
+                          <button
+                            className={button}
+                            onClick={() =>
+                              confirm(
+                                'Archive this account and block access? Financial records will be retained.',
+                              ) && run('admin', { action: 'delete', id: u.id })
+                            }
+                          >
+                            Delete account
+                          </button>
+                          {u.role === 'expert' && u.kyc !== 'verified' && (
+                            <Link className="underline" href="/admin/experts">
+                              Review dealer
+                            </Link>
+                          )}
+                          {u.role !== 'expert' &&
+                            u.kyc !== 'verified' &&
+                            action('Verify profile', {
+                              action: 'verify',
+                              id: u.id,
+                            })}
+                        </div>
+                        {u.partner &&
+                          form('Credit confirmed reward', cash, {
+                            action: 'credit',
                             id: u.id,
                           })}
-                      </div>
-                      {u.partner &&
-                        form('Credit confirmed reward', cash, {
-                          action: 'credit',
-                          id: u.id,
-                        })}
-                    </article>
-                  ))}
+                      </article>
+                    ))}
                 </section>
               </>
             )}
@@ -1354,8 +1458,47 @@ export default function Market({
                 <h2 className="text-lg font-bold">
                   {partner ? 'Referral progress' : 'Buyer Requirement Board'}
                 </h2>
-                {!leads.length && <p>No leads to show yet.</p>}
-                {leads.map((l) => {
+                {admin && (
+                  <div className="flex gap-2 flex-wrap">
+                    <input
+                      aria-label="Search leads"
+                      placeholder="Buyer, phone, property or ID"
+                      className="flex-1"
+                      value={query}
+                      onChange={(e) => search(e.target.value)}
+                    />
+                    <select
+                      aria-label="Filter leads"
+                      value={filter}
+                      onChange={(e) => setLeadFilter(e.target.value)}
+                    >
+                      {[
+                        'All',
+                        'Waiting',
+                        'Review',
+                        'Partner',
+                        'HOT',
+                        'WARM',
+                        'COLD',
+                      ].map((k) => (
+                        <option key={k}>{k}</option>
+                      ))}
+                    </select>
+                    <button
+                      onClick={() => {
+                        search('')
+                        setLeadFilter('All')
+                      }}
+                    >
+                      Reset
+                    </button>
+                    <p className="w-full">
+                      {shown.length} of {leads.length} leads
+                    </p>
+                  </div>
+                )}
+                {!shown.length && <p>No matching leads.</p>}
+                {shown.map((l) => {
                   const raw = data.rows.find((r) => r.id === l.id)?.body
                   const priceBase =
                     data.rates?.[l.category + l.tier] ??
