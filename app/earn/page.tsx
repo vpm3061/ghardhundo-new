@@ -75,7 +75,7 @@ export default async function Earn() {
             ['30%', 'Of each dealer unlock fee on your referred leads.'],
             [
               '₹500',
-              'Bonus when five referrals pay for dossiers in one calendar month.',
+              'Monthly bonus for new partners with five distinct paid dossier buyers and ₹2,500 in referral revenue from dossiers and dealer unlocks.',
             ],
           ].map(([n, t]) => (
             <div className="flex gap-3 border-t pt-3" key={n}>

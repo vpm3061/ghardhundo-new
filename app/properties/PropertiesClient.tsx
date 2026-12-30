@@ -363,7 +363,7 @@ export default function PropertiesClient({
                 <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><circle cx="10.8" cy="10.8" r="6.3" /><path d="m16 16 4.2 4.2" /></svg>
               </div>
               <h3 className="font-heading text-xl font-700 mb-2 text-[#111827]">No properties found</h3>
-              <p className="text-[#6B7280] text-sm mb-5">Try adjusting your filters or search terms</p>
+              <p className="text-[#6B7280] text-sm mb-5">Try adjusting your filters or search terms</p><a className="block mb-4 font-semibold underline" href="/requirement">Post a property requirement</a>
               {isFiltered && (
                 <button onClick={() => setF(DEFAULT)} className="btn-outline text-sm px-5 py-2.5" suppressHydrationWarning>
                   Clear all filters

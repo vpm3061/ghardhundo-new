@@ -12,7 +12,7 @@ export default function VisitBookingModal({ propertyId, propertyTitle, userId }:
     dialog.current?.showModal()
   }
   return <>
-    <button onClick={open} className="mb-4 w-full rounded-xl bg-orange-500 px-4 py-3.5 text-sm font-bold text-white hover:bg-orange-600">Get Price Sheet & Callback</button>
+    <button onClick={open} className="fixed bottom-20 inset-x-4 z-30 md:static md:mb-4 md:w-full shadow-lg rounded-xl bg-orange-500 px-4 py-3.5 text-sm font-bold text-white hover:bg-orange-600">Get Price Sheet & Callback</button>
     <dialog ref={dialog} aria-labelledby={titleId} className="fixed inset-0 m-auto max-h-[94dvh] w-[calc(100%-2rem)] max-w-xl overflow-y-auto rounded-2xl bg-white p-0 shadow-xl backdrop:bg-black/50">
       <div className="flex items-center justify-between gap-3 border-b border-slate-200 px-4 py-2">
         <h2 id={titleId} className="font-bold text-slate-800">Get Price Sheet & Callback</h2>

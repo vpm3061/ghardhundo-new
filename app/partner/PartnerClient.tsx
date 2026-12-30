@@ -39,6 +39,12 @@ export default function PartnerClient({
   kycSetup?: boolean
 }) {
   const router = useRouter()
+  const picks = properties
+    .filter(
+      (p) => p.photos?.[0] && p.rera_number && (p.monthly_rent || p.price_min),
+    )
+    .slice(0, 3)
+  const ranked = [...picks, ...properties.filter((p) => !picks.includes(p))]
   useEffect(() => {
     if (!portal.member) return
     const refresh = () => {
@@ -73,7 +79,9 @@ export default function PartnerClient({
       </Panel>
       <Panel name="Share">
         <section>
-          <h2 id="share-properties" className="scroll-mt-24 text-xl font-bold">Properties to Share</h2>
+          <h2 id="share-properties" className="scroll-mt-24 text-xl font-bold">
+            Properties to Share
+          </h2>
           <p className="mt-1 mb-4 text-sm text-slate-600">
             Browse active published listings. The Orenzaa Verified badge appears
             only on reviewed listings.
@@ -124,7 +132,7 @@ export default function PartnerClient({
           )}
           {properties.length ? (
             <div className="grid gap-4 md:grid-cols-2">
-              {properties.map((p) => {
+              {ranked.map((p) => {
                 const price =
                   p.listing_intent === 'rent'
                     ? p.monthly_rent
@@ -138,6 +146,11 @@ export default function PartnerClient({
                     key={p.id}
                     className="overflow-hidden rounded-2xl border bg-white"
                   >
+                    {picks.includes(p) && (
+                      <p className="bg-amber-50 px-4 py-2 text-xs font-semibold text-amber-900">
+                        Recommended · Photo, price and RERA available
+                      </p>
+                    )}
                     {p.photos?.[0] && (
                       <div className="relative aspect-[4/3] bg-slate-50">
                         <img

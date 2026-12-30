@@ -7,6 +7,7 @@ import { createClient } from '@/lib/supabase/client'
 import { captureAttribution } from '@/lib/referral-client'
 import PhotoUpload from './PhotoUpload'
 import Link from 'next/link'
+import QRCode from 'react-qr-code'
 
 const button =
   'inline-block rounded-xl bg-slate-900 px-4 py-3 text-sm font-semibold text-white disabled:opacity-50'
@@ -172,6 +173,13 @@ type Listing = {
   locality: string
 }
 type Snapshot = {
+  progress?: {
+    legacy: boolean
+    buyers: number
+    revenue: number
+    visits: number
+  }
+  verifiedDealer?: boolean
   roles: Partial<Record<Mode, boolean>>
   counts?: Record<string, number>
   enquiries: {
@@ -197,6 +205,9 @@ type Snapshot = {
     kyc: string
   }[]
   leads: {
+    eligible?: number
+    earned?: number
+    review?: boolean
     id: string
     title: string
     city: string
@@ -278,6 +289,7 @@ export default function Market({
       identify(res.data || {})
     })
   }, [mode, nav.select])
+  const seen = useRef<Set<string> | null>(null)
   const [data, save] = useState<Snapshot>(),
     [items, list] = useState<Listing[]>([]),
     [note, set] = useState(''),
@@ -301,6 +313,26 @@ export default function Market({
       set(res.error.message)
       return
     }
+    const ids: string[] = res.data.leads
+      .filter(
+        (l: Snapshot['leads'][number]) =>
+          admin || (!l.phone && l.state === 'approved'),
+      )
+      .map((l: Snapshot['leads'][number]) => l.id)
+    if (
+      (admin || expert) &&
+      seen.current &&
+      ids.some((id) => !seen.current?.has(id))
+    ) {
+      toast.success('New callback request. Open Leads for details.')
+      if ('Notification' in window && Notification.permission === 'granted')
+        try {
+          new Notification('Orenzaa · New callback request', {
+            body: 'Open Leads to review.',
+          })
+        } catch {}
+    }
+    seen.current = new Set(ids)
     save(res.data)
     if (admin || expert || owner) {
       let q = db
@@ -323,7 +355,13 @@ export default function Market({
   }, [admin, expert, owner])
   useEffect(() => {
     const reload = () => {
-      if (!document.hidden) void refresh()
+      if (
+        !document.hidden ||
+        ((admin || expert) &&
+          'Notification' in window &&
+          Notification.permission === 'granted')
+      )
+        void refresh()
     }
     void refresh()
     const timer = setInterval(reload, 30000)
@@ -336,7 +374,7 @@ export default function Market({
       window.removeEventListener('orenzaa:experts-changed', reload)
       document.removeEventListener('visibilitychange', reload)
     }
-  }, [refresh, admin])
+  }, [refresh, admin, expert])
   async function run(op: string, b: object) {
     if (busy) return
     lock(true)
@@ -433,7 +471,8 @@ export default function Market({
   const url = 'https://orenzaa.com/c/' + code?.toLowerCase() + '?ref=' + code
   const orders = data.rows.filter(
     (r) =>
-      ['credit', 'payment', 'withdraw', 'unlock'].includes(r.kind) &&
+      (['credit', 'payment', 'withdraw', 'unlock'].includes(r.kind) ||
+        (admin && ['bank', 'ads', 'refund'].includes(r.kind))) &&
       (!owner || r.body.product === 'boost') &&
       (!partner || ['credit', 'withdraw'].includes(r.kind)) &&
       (!expert || r.kind === 'unlock' || r.body.product === 'recharge') &&
@@ -463,6 +502,17 @@ export default function Market({
     .reduce((n, r) => n + Math.abs(r.amount), 0)
   const revenue =
     total('dossier') + total('unlock') + total('boost') + total('agreement')
+  const paidOut = total('withdraw') - pendingPay
+  const refunds = (product: string) =>
+    orders
+      .filter((r) => r.kind === 'refund' && r.body.product === product)
+      .reduce((a, r) => a + r.amount, 0)
+  const contribution =
+    revenue -
+    total('credit') -
+    total('ads') -
+    total('refund') +
+    refunds('recharge')
   const available = (l: Snapshot['leads'][number]) =>
     l.state === 'approved' && !l.phone && !l.exclusive && l.unlocks < 3
   const areas = [
@@ -530,6 +580,136 @@ export default function Market({
           : stats.map(([k, n]) => k + ' · ' + n)
       }
     >
+      {(admin || expert) && (
+        <div className={panel}>
+          {expert && !data.verifiedDealer && (
+            <p>
+              Dealer verification is required before you can receive or unlock
+              leads.
+            </p>
+          )}
+          {admin && (
+            <p>
+              {
+                leads.filter(
+                  (l) =>
+                    l.state === 'pending' ||
+                    (l.state === 'approved' && !l.unlocks && !l.eligible),
+                ).length
+              }{' '}
+              requests waiting for review or dealer coverage ·{' '}
+              <Link href="/admin/experts" className="underline">
+                Review dealers
+              </Link>
+            </p>
+          )}
+          <button
+            className="text-sm underline"
+            onClick={async () => {
+              if (!('Notification' in window))
+                return toast.error('Browser alerts are unavailable.')
+              const permission = await Notification.requestPermission()
+              set(
+                permission === 'granted'
+                  ? 'Alerts enabled while the dashboard is open.'
+                  : 'Allow notifications in your browser settings.',
+              )
+            }}
+          >
+            Enable browser alerts
+          </button>
+        </div>
+      )}
+      {admin && tab === 'Ledger' && (
+        <section className={panel}>
+          <h2 className="font-bold">All-time financial summary</h2>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+            {Object.entries({
+              'Gross service revenue': revenue,
+              'Bank receipts recorded': total('bank'),
+              'Unused dealer funds':
+                total('recharge') - total('unlock') - refunds('recharge'),
+              'Rewards outstanding': total('credit') - paidOut,
+              'Partner payouts paid': paidOut,
+              Refunds: total('refund'),
+              'Ad spend': total('ads'),
+              'Contribution before fees and taxes': contribution,
+            }).map(([label, value]) => (
+              <div key={label} className="rounded-xl bg-slate-50 p-3 text-sm">
+                {label}
+                <strong className="block text-lg">{money(value)}</strong>
+              </div>
+            ))}
+          </div>
+          <p className="text-xs">
+            Bank receipts are recorded manually. Contribution deducts service
+            refunds, earned rewards and advertising from gross service revenue.
+            Recharges are deposits.
+          </p>
+          <form
+            className="flex flex-wrap gap-2"
+            onSubmit={(e) => {
+              e.preventDefault()
+              const f = new FormData(e.currentTarget)
+              void run(String(f.get('type')), {
+                amount: f.get('amount'),
+                reference: f.get('reference'),
+              })
+            }}
+          >
+            <select aria-label="Entry" name="type">
+              <option value="bank">Bank receipt</option>
+              <option value="ads">Ad spend</option>
+            </select>
+            <input
+              name="amount"
+              type="number"
+              step="0.01"
+              min="0.01"
+              required
+              placeholder="Amount in INR"
+              className="rounded-lg border p-2"
+            />
+            <input
+              name="reference"
+              required
+              minLength={3}
+              placeholder="UTR or invoice reference"
+              className="rounded-lg border p-2"
+            />
+            <button className={button} disabled={busy}>
+              Record entry
+            </button>
+          </form>
+          <form
+            className="flex flex-wrap gap-2"
+            onSubmit={async (e) => {
+              e.preventDefault()
+              const payment = new FormData(e.currentTarget).get('payment')
+              try {
+                const res = await fetch('/api/razorpay/webhook', {
+                  method: 'POST',
+                  body: JSON.stringify({ payment }),
+                })
+                if (!res.ok) throw Error()
+                await refresh()
+                set('Payment reconciled.')
+              } catch {
+                set('Unable to confirm capture. Check the order or payment ID.')
+              }
+            }}
+          >
+            <input
+              className="rounded-lg border p-2"
+              required
+              name="payment"
+              placeholder="Payment or order ID"
+              pattern="(pay|order)_[a-zA-Z0-9]+"
+            />
+            <button className={button}>Reconcile payment</button>
+          </form>
+        </section>
+      )}
       {admin && (
         <nav className="flex flex-wrap gap-2">
           {(tab === 'Tools'
@@ -763,7 +943,60 @@ export default function Market({
               <>
                 <div className={panel}>
                   <h2 className="text-lg font-bold">My storefront</h2>
-                  <a href="#share-properties" className={button+" !bg-emerald-700"}>Share a Property →</a>
+                  <ul className="flex flex-wrap gap-3 text-xs font-medium text-slate-600">
+                    <li>✓ Partner ID created</li>
+                    <li>
+                      {data.progress?.visits
+                        ? '✓ First tracked visit'
+                        : 'Share your catalogue'}
+                    </li>
+                    <li>
+                      {leads.length
+                        ? '✓ First enquiry'
+                        : 'Get your first enquiry'}
+                    </li>
+                  </ul>
+                  <div className="flex items-center gap-5">
+                    <QRCode
+                      title="Scan to open my catalogue"
+                      value={url}
+                      size={92}
+                    />
+                    <div className="text-sm">
+                      <strong>
+                        This month · {data.progress?.buyers || 0} distinct paid
+                        buyers
+                      </strong>
+                      <p>
+                        {money(data.progress?.revenue || 0)} referral revenue ·{' '}
+                        {data.progress?.visits || 0} tracked links opened (all
+                        time)
+                      </p>
+                      <progress
+                        aria-label="Monthly bonus"
+                        className="w-full accent-emerald-600"
+                        max={1}
+                        value={Math.min(
+                          1,
+                          (data.progress?.buyers || 0) / 5,
+                          data.progress?.legacy
+                            ? 1
+                            : (data.progress?.revenue || 0) / 2500,
+                        )}
+                      />
+                      <p>
+                        {data.progress?.legacy
+                          ? '₹500 bonus after five paid referrals.'
+                          : '₹500 bonus after five distinct paid buyers and ₹2,500 in dossier and dealer unlock revenue.'}
+                      </p>
+                    </div>
+                  </div>
+                  <a
+                    href="#share-properties"
+                    className={button + ' !bg-emerald-700'}
+                  >
+                    Share a Property →
+                  </a>
                   <Link href={url} className="block break-all underline">
                     {url}
                   </Link>
@@ -829,8 +1062,8 @@ export default function Market({
                     </li>
                     <li>
                       Check Leads for progress. Earn ₹15 per paid dossier, 30%
-                      of each dealer unlock and ₹500 at five paid referrals in
-                      one calendar month.
+                      of each dealer unlock. Track your monthly bonus under
+                      Share.
                     </li>
                   </ol>
                   {data.rows
@@ -943,7 +1176,13 @@ export default function Market({
                         >
                           Delete account
                         </button>
-                        {u.kyc !== 'verified' &&
+                        {u.role === 'expert' && u.kyc !== 'verified' && (
+                          <Link className="underline" href="/admin/experts">
+                            Review dealer
+                          </Link>
+                        )}
+                        {u.role !== 'expert' &&
+                          u.kyc !== 'verified' &&
                           action('Verify profile', {
                             action: 'verify',
                             id: u.id,
@@ -1137,6 +1376,22 @@ export default function Market({
                         Buyer #{l.id.slice(-4)} · {l.category} {l.budget}{' '}
                         {!partner && l.tier}
                       </p>
+                      {admin && (
+                        <p>
+                          {l.review
+                            ? 'Payment review required · ' +
+                              (data.rows.find((r) => r.id === l.id)?.body
+                                .order || 'No order on file')
+                            : l.state === 'pending'
+                              ? 'Waiting for approval or coverage'
+                              : l.state === 'approved' && !l.unlocks
+                                ? 'Eligible dealers now · ' + l.eligible
+                                : l.state}
+                        </p>
+                      )}
+                      {partner && (
+                        <p>Rewards credited · {money(l.earned || 0)}</p>
+                      )}
                       {partner ? (
                         <ol className="grid grid-cols-4 text-xs">
                           {steps.map((s, i) => (
@@ -1168,7 +1423,7 @@ export default function Market({
                             {raw?.funding} · {raw?.partner || 'Direct'} ·{' '}
                             {l.state}
                           </p>
-                          {l.state === 'pending'
+                          {l.state === 'pending' && !l.review
                             ? action('Approve requirement', {
                                 action: 'approve',
                                 id: l.id,
@@ -1247,6 +1502,11 @@ export default function Market({
                     {new Date(r.created).toLocaleDateString('en-IN')} ·{' '}
                     {r.body.product || r.body.source || r.kind} ·{' '}
                     {money(r.amount)}{' '}
+                    {admin && (
+                      <span>
+                        {r.body.reference || r.body.payment} · {r.state}
+                      </span>
+                    )}
                     {admin &&
                       r.body.product === 'dossier' &&
                       ' · Platform ' + money(Number(r.body.platform))}{' '}

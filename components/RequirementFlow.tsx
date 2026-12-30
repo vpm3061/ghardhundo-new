@@ -320,8 +320,7 @@ export default function RequirementFlow({
             </>
           ) : (
             <p>
-              Choose a priced property listing for a priority dossier. You can
-              still request a free callback.
+              Priority service is unavailable for this request. You can still request a free callback.
             </p>
           )}
           <button

@@ -12,9 +12,40 @@ declare module 'razorpay' {
 
   class Razorpay {
     constructor(options: RazorpayOptions)
-    payments: {fetch(id:string):Promise<{order_id:string,status:string,currency:string,amount:number}>}
+    payments: {
+      fetchMultipleRefund(
+        paymentId: string,
+        params: { count: number },
+      ): Promise<{
+        items: {
+          status: string
+          payment_id: string
+          id: string
+          amount: number
+        }[]
+      }>
+      fetch(
+        id: string,
+      ): Promise<{
+        order_id: string
+        captured: boolean
+        amount_refunded: number
+        status: string
+        currency: string
+        amount: number
+      }>
+    }
     orders: {
-      fetch(id:string):Promise<{notes:Record<string,string>,amount:number}>
+      fetchPayments(
+        id: string,
+      ): Promise<{ items: { id: string; captured: boolean }[] }>
+      fetch(
+        id: string,
+      ): Promise<{
+        notes: Record<string, string>
+        currency: string
+        amount: number
+      }>
       create(options: OrderOptions): Promise<{ id: string; amount: number }>
     }
   }

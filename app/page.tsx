@@ -51,19 +51,19 @@ export default async function HomePage() {
       </div>
 
       {/* Hero */}
-      <section className="bg-white pt-5 pb-5 px-4">
+      <section className="bg-white py-3 px-4">
         <div className="max-w-5xl mx-auto text-center">
-          <div className="inline-flex items-center gap-2 bg-orange-50 border border-orange-200 rounded-full px-4 py-1.5 text-sm text-orange-600 font-medium mb-3">
+          <div className="hidden sm:inline-flex items-center gap-2 bg-orange-50 border border-orange-200 rounded-full px-4 py-1.5 text-sm text-orange-600 font-medium mb-3">
             <span className="w-2 h-2 rounded-full bg-orange-400 animate-pulse" />
             Buy from ₹1.5 Cr · Rent from ₹25,000/month
           </div>
           <h1 className="text-2xl sm:text-4xl lg:text-5xl font-heading font-800 text-[#111827] leading-tight mb-3">
             Curated Luxury Properties &amp; High-Yield Commercial Spaces <span className="text-orange-500">— Guided Like Family.</span>
           </h1>
-          <p className="text-sm sm:text-lg text-[#6B7280] max-w-2xl mx-auto mb-3 leading-relaxed">
+          <p className="hidden sm:block text-sm sm:text-lg text-[#6B7280] max-w-2xl mx-auto mb-3 leading-relaxed">
             Verified Residential Villas, Prime Commercial SCOs &amp; High-Ticket Rentals — Backed by Hand-Holding Care &amp; Zero-Spam Privacy.
           </p>
-          <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-3 rounded-2xl bg-slate-900 px-5 py-4 text-left text-white"><div><h2 className="font-bold text-amber-300">Earn by Sharing Properties</h2><p className="mt-1 text-sm">Share your catalogue and earn referral rewards. Free to join.</p></div><div className="w-full sm:w-auto">{user?<Link href="/partner" className="block rounded-xl bg-amber-400 px-4 py-3 text-center text-sm font-bold text-slate-950">Open Partner Portal →</Link>:<GoogleButton destination="/partner" label="Join as Seller Partner with Google"/>}<Link className="mt-2 block text-center text-xs font-semibold text-amber-200 underline" href="/earn">How rewards work</Link></div></div>
+          <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-3 rounded-2xl bg-slate-900 px-4 py-3 text-left text-white"><div><h2 className="font-bold text-amber-300">Earn by Sharing Properties</h2><p className="hidden sm:block mt-1 text-sm">Share your catalogue and earn referral rewards. Free to join.</p></div><div className="w-full sm:w-auto">{user?<Link href="/partner" className="block rounded-xl bg-amber-400 px-4 py-3 text-center text-sm font-bold text-slate-950">Open Partner Portal →</Link>:<GoogleButton destination="/partner" label="Join as Seller Partner with Google"/>}<Link className="mt-2 block text-center text-xs font-semibold text-amber-200 underline" href="/earn">How rewards work</Link></div></div>
         </div>
       </section>
 
@@ -76,7 +76,7 @@ export default async function HomePage() {
       </section>
 
       {/* Featured Properties */}
-      <section className="bg-white py-6 px-4">
+      <section className="bg-white py-3 px-4">
         <div className="max-w-6xl mx-auto">
           <div className="flex items-end justify-between mb-4">
             <div>
@@ -150,29 +150,6 @@ export default async function HomePage() {
               <p className="text-sm text-[#6B7280] leading-relaxed">{item.desc}</p>
             </div>
           ))}
-        </div>
-      </section>
-
-      {/* Testimonials */}
-      <section className="bg-white py-16 px-6">
-        <div className="max-w-5xl mx-auto">
-          <h2 className="text-3xl font-heading font-800 text-[#111827] text-center mb-12">What Our Buyers Say</h2>
-          <div className="grid md:grid-cols-3 gap-6">
-            {[
-              { name: 'Rahul S.', city: 'Verified Buyer', text: 'Found a premium 3BHK in two weeks. The property matching was spot on.', rating: 5 },
-              { name: 'Priya M.', city: 'Verified Buyer', text: 'Zero pressure. The team guided me through the entire process.', rating: 5 },
-              { name: 'Amit K.', city: 'Verified Buyer', text: 'The listing details gave me confidence to do my independent checks.', rating: 5 },
-            ].map(t => (
-              <div key={t.name} className="bg-white border border-[#E5E7EB] rounded-2xl p-6 shadow-sm">
-                <div className="flex gap-0.5 mb-4">{'⭐'.repeat(t.rating)}</div>
-                <p className="text-[#374151] text-sm leading-relaxed mb-4">&ldquo;{t.text}&rdquo;</p>
-                <div>
-                  <p className="font-semibold text-[#111827] text-sm">{t.name}</p>
-                  <p className="text-xs text-[#9CA3AF]">{t.city}</p>
-                </div>
-              </div>
-            ))}
-          </div>
         </div>
       </section>
 

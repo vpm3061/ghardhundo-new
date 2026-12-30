@@ -2,11 +2,12 @@
 begin;
 do $$ declare u uuid:=gen_random_uuid(); adm uuid; tok uuid:=gen_random_uuid(); prop uuid:=gen_random_uuid();l uuid; x jsonb;agent uuid; k int;begin
 select id into adm from auth.users where email='tellitorg1@gmail.com';
+insert into orenzaa_private.legacy_bonus values(u);
 insert into profiles(id,is_partner,partner_id)values(u,true,'ORZ-QA-1000');
 insert into orenzaa_private.referral_tokens values(tok,'ORZ-QA-1000',now()+interval '90 days');
 insert into properties(id,title,listing_intent,is_active,price_min,rera_number)values(prop,'Demo','sale',true,30000000,'QA');
 perform set_config('request.jwt.claim.sub',adm::text,true);
-update properties set super_area=800,property_pillar='commercial' where id=prop;
+update properties set city='Lucknow',super_area=800,property_pillar='commercial' where id=prop;
 for k in 1..6 loop
  perform set_config('request.jwt.claim.sub','',true);
  x:=jsonb_build_object('id',prop,'mobile','900000000'||k,'name','Tester','consent',true,'ticket',repeat('a',64),'token',case when k<6 then tok end);
@@ -57,7 +58,7 @@ if (select sum(amount) from orenzaa_private.market where kind='credit' and uid=u
 if (select sum((body->>'platform')::numeric) from orenzaa_private.market where kind='payment' and body->>'product'='dossier')<>519 then raise exception 'Split mismatch';end if;
 
 perform set_config('request.jwt.claim.sub','',true);
-x:=jsonb_build_object('mobile','9000000001','name','Cold buyer','consent',true,'ticket',repeat('b',64),'category','Rent');
+x:=jsonb_build_object('mobile','9000000001','name','Cold buyer','city','Lucknow','consent',true,'ticket',repeat('b',64),'category','Rent');
 l:=(public.marketplace('capture',x)->>'id')::uuid;
 update orenzaa_private.market set created=now()-interval '45 minutes' where id=l;
 perform set_config('request.jwt.claim.sub',adm::text,true);
@@ -74,6 +75,25 @@ for agent in select id from profiles where expert_registered limit 4 loop
   if k<=3 or sqlerrm<>'No places available' then raise;end if;
  end;
 end loop;
+perform set_config('request.jwt.claim.sub',adm::text,true);
+perform public.marketplace('view');
+perform public.marketplace('ads','{"amount":20,"reference":"test-ad"}');
+delete from orenzaa_private.legacy_bonus where uid=u;
+if (orenzaa_private.month_stats(u)->>'buyers')::int<>5 then raise exception 'Buyer count';end if;
+if (orenzaa_private.month_stats(u)->>'revenue')::numeric<>2032.80 then raise exception 'Revenue mismatch';end if;
+select id into l from orenzaa_private.market where kind='lead' and body->>'partner'='ORZ-QA-1000' and body->>'exclusive' is distinct from 'true' limit 1;
+delete from orenzaa_private.market where uid=u and body->>'source'='milestone';
+update profiles set verification_status='pending' where id=agent;
+perform set_config('request.jwt.claim.sub',agent::text,true);
+if exists(select from jsonb_array_elements(public.marketplace('view')->'leads') j where j->>'id'=l::text) then raise exception 'Unverified dealer saw lead';end if;
+update profiles set verification_status='verified' where id=agent;
+insert into orenzaa_private.market(kind,uid,body,amount)values('payment',agent,'{"product":"recharge"}',2500);
+perform public.marketplace('unlock',jsonb_build_object('id',l,'price',1537.8,'exclusive',true));
+perform public.marketplace('unlock',jsonb_build_object('id',l,'price',1537.8,'exclusive',true));
+if (select count(*) from orenzaa_private.market where uid=u and body->>'source'='milestone')<>1 then raise exception 'Missing monthly bonus';end if;
+perform public.marketplace('refund','{"secret":"local-test","payment":"pay1","reference":"rfnd1","amount":99}');
+perform public.marketplace('refund','{"secret":"local-test","payment":"pay1","reference":"rfnd1","amount":99}');
+if (select count(*) from orenzaa_private.market where kind='refund')<>1 then raise exception 'Duplicate refund';end if;
 if k<>4 then raise exception 'Missing dealers';end if;
 end $$;
 rollback;
