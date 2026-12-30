@@ -1,7 +1,7 @@
 'use client'
 import { dashboardFor } from '@/lib/account-home'
 import Link from 'next/link'
-import { usePathname, useRouter } from 'next/navigation'
+import { LoginMenu } from './GoogleEntry'
 import { createClient } from '@/lib/supabase/client'
 import { useState, useEffect } from 'react'
 
@@ -46,14 +46,16 @@ export default function Navbar() {
           <img
             src="/orenzaa-brand.svg"
             alt="Orenzaa"
-            className="w-32 sm:w-48"
+            className="w-24 sm:w-36"
           />
         </Link>
-        <nav className="order-last flex w-full gap-5 overflow-x-auto whitespace-nowrap text-sm font-semibold text-slate-800 lg:order-none lg:w-auto">
+        <nav className="order-last flex w-full gap-5 overflow-x-auto whitespace-nowrap text-sm font-semibold text-slate-800 xl:order-none xl:w-auto">
           {[
             ['Buy', '/properties'],
             ['Rent', '/properties?intent=rent'],
             ['Post Requirement', '/requirement'],
+            ['List Property Free', '/owner'],
+            ['Dealer Login', '/expert'],
             ['E-Stamp Rent Agreement @ ₹799', '/agreement'],
           ].map(([name, url]) => (
             <Link className="py-3 hover:text-amber-700" key={name} href={url}>
@@ -61,12 +63,24 @@ export default function Navbar() {
             </Link>
           ))}
         </nav>
-        <Link
-          className="rounded-xl bg-slate-900 px-3 py-3.5 text-xs font-bold text-white"
-          href={user ? dashboardHref : '/login'}
-        >
-          {user ? 'My Dashboard' : 'Partner / Dealer Login'}
-        </Link>
+        <div className="flex items-center gap-1.5 sm:gap-3">
+          <Link
+            href={profile?.is_partner ? '/partner' : '/earn'}
+            className="rounded-xl bg-emerald-700 px-2 py-3.5 text-xs font-bold text-white sm:px-4"
+          >
+            Share &amp; Earn
+          </Link>
+          {user ? (
+            <Link
+              className="rounded-xl bg-slate-900 px-2 py-3.5 text-xs font-bold text-white"
+              href={dashboardHref}
+            >
+              My Dashboard
+            </Link>
+          ) : (
+            <LoginMenu />
+          )}
+        </div>
       </div>
     </header>
   )

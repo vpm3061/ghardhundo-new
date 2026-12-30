@@ -29,6 +29,7 @@ export function roleGate(p:RoleProfile,path:string){
 }
 
 export async function accountHome(db:SupabaseClient,user:User,requested?:string|null,finishEmailSignup=false){
+ if(requested&&/^\/property\/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}\?save=1$/i.test(requested))return requested
  if(user.email===(process.env.NEXT_PUBLIC_ADMIN_EMAIL||'tellitorg1@gmail.com'))return '/admin'
  const {data:p,error}=await db.from('profiles').select('role,signup_role,is_partner,expert_registered').eq('id',user.id).single()
  if(error||!p)return '/onboarding'

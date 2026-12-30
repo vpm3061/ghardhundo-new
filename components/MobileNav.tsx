@@ -1,5 +1,6 @@
 'use client'
 import { useEffect, useState } from 'react'
+import {dashboardFor} from '@/lib/account-home'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
@@ -31,32 +32,27 @@ const PROFILE_ICON = (active: boolean) => (
 export default function MobileNav() {
   const pathname = usePathname()
   const [user, setUser] = useState<{ id: string; email?: string } | null>(null)
-  const [profile, setProfile] = useState<{ role: string; expert_registered: boolean; is_partner:boolean } | null>(null)
+  const [profile, setProfile] = useState<{ signup_role:string|null; role: string; expert_registered: boolean; is_partner:boolean } | null>(null)
 
   useEffect(() => {
     const supabase = createClient()
     supabase.auth.getUser().then(({ data: { user } }) => {
       if (!user) return
       setUser(user)
-      supabase.from('profiles').select('role, expert_registered, is_partner')
+      supabase.from('profiles').select('signup_role, role, expert_registered, is_partner')
         .eq('id', user.id).single()
         .then(({ data }) => setProfile(data))
     })
   }, [])
 
-  const isAdmin = user?.email === process.env.NEXT_PUBLIC_ADMIN_EMAIL || user?.email === 'tellitorg1@gmail.com'
-  const isExpert = !!profile?.expert_registered
-  const profileTab = isAdmin
-    ? { href: '/admin', label: 'Admin' }
-    : isExpert
-      ? { href: '/expert', label: 'Dashboard' }
-      : profile?.is_partner ? {href:'/partner',label:'Partner'} : { href: '/profile', label: 'Profile' }
+  const isAdmin = !!user?.email && user.email === (process.env.NEXT_PUBLIC_ADMIN_EMAIL||'tellitorg1@gmail.com')
+  const profileTab = !user?{href:'/login',label:'Login'}:isAdmin?{href:'/admin',label:'Admin'}:{href:profile?dashboardFor(profile):'/login',label:'Dashboard'}
 
   const TABS = [
     { href: '/', label: 'Home', exact: true, icon: HOME_ICON },
     { href: '/properties', label: 'Properties', exact: false, icon: SEARCH_ICON },
-    { href: '/list-property', label: 'List', exact: false, isPrimary: true, icon: PLUS_ICON },
-    { href: '/advertise', label: 'Ads', exact: false, icon: (_active: boolean) => <span className="text-[18px] leading-none">📢</span> },
+    { href: '/owner', label: 'List', exact: false, isPrimary: true, icon: PLUS_ICON },
+    { href: '/earn', label: 'Earn', exact: false, icon: (_active: boolean) => <span className="text-[18px] leading-none">₹</span> },
     { href: profileTab.href, label: profileTab.label, exact: false, icon: PROFILE_ICON },
   ]
 

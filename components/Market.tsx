@@ -763,6 +763,7 @@ export default function Market({
               <>
                 <div className={panel}>
                   <h2 className="text-lg font-bold">My storefront</h2>
+                  <a href="#share-properties" className={button+" !bg-emerald-700"}>Share a Property →</a>
                   <Link href={url} className="block break-all underline">
                     {url}
                   </Link>

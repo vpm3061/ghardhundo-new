@@ -45,3 +45,12 @@ for(const [role,label,tab,path] of [
  if(role==='owner')assert.equal(await accountHome({...db,single:()=>({data:{signup_role:'builder'}})},{}),'/owner')
  })
 }
+
+test('ad entry keeps partner intent and buyer save returns to the selected property',async()=>{
+ const user={email:'buyer@example.invalid'}
+ assert.equal(await accountHome(dbFor(blank),user,'/partner'),'/onboarding?role=partner')
+ assert.equal(await accountHome(dbFor({...blank,is_partner:true,signup_role:'customer'}),user,'/partner'),'/partner')
+ const path='/property/185a564c-7cd2-4dd2-ad1e-690184584170?save=1'
+ assert.equal(await accountHome(dbFor(blank),user,path),path)
+ assert.equal(await accountHome(dbFor(blank),user,path+'&redirect=/admin'),'/onboarding')
+})

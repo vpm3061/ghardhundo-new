@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { pageMetadata, SITE_URL, SITE_DESCRIPTION, jsonLd } from '@/lib/seo'
 
 export const metadata = pageMetadata('Curated Luxury Properties & High-Yield Commercial Spaces — Guided Like Family.', SITE_DESCRIPTION, '/')
+import { GoogleButton } from '@/components/GoogleEntry'
 import Navbar from '@/components/Navbar'
 import ZeroSpamBadge from '@/components/ZeroSpamBadge'
 import MobileNav from '@/components/MobileNav'
@@ -29,6 +30,7 @@ export default async function HomePage() {
     .order('is_featured', { ascending: false })
     .order('created_at', { ascending: false })
 
+  const savedIds=new Set<string>(user?(await supabase.from('saved_properties').select('property_id').eq('user_id',user.id)).data?.map(row=>row.property_id)||[]:[])
   const now=Date.now()
   const promoted=(p:{featured_until?:string})=>Number(Date.parse(p.featured_until||'')>now)
   properties?.sort((a,b)=>promoted(b)-promoted(a))
@@ -49,34 +51,54 @@ export default async function HomePage() {
       </div>
 
       {/* Hero */}
-      <section className="bg-white pt-20 pb-16 px-6">
+      <section className="bg-white pt-5 pb-5 px-4">
         <div className="max-w-5xl mx-auto text-center">
-          <div className="inline-flex items-center gap-2 bg-orange-50 border border-orange-200 rounded-full px-4 py-1.5 text-sm text-orange-600 font-medium mb-8">
+          <div className="inline-flex items-center gap-2 bg-orange-50 border border-orange-200 rounded-full px-4 py-1.5 text-sm text-orange-600 font-medium mb-3">
             <span className="w-2 h-2 rounded-full bg-orange-400 animate-pulse" />
             Buy from ₹1.5 Cr · Rent from ₹25,000/month
           </div>
-          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-heading font-800 text-[#111827] leading-tight mb-6">
+          <h1 className="text-2xl sm:text-4xl lg:text-5xl font-heading font-800 text-[#111827] leading-tight mb-3">
             Curated Luxury Properties &amp; High-Yield Commercial Spaces <span className="text-orange-500">— Guided Like Family.</span>
           </h1>
-          <p className="text-xl text-[#6B7280] max-w-2xl mx-auto mb-10 leading-relaxed">
+          <p className="text-sm sm:text-lg text-[#6B7280] max-w-2xl mx-auto mb-3 leading-relaxed">
             Verified Residential Villas, Prime Commercial SCOs &amp; High-Ticket Rentals — Backed by Hand-Holding Care &amp; Zero-Spam Privacy.
           </p>
-          <div className="flex flex-col sm:flex-row gap-3 justify-center">
-            <Link href="/properties" className="px-8 py-4 bg-[#FB923C] hover:bg-[#F59E0B] text-white font-semibold rounded-xl transition-all shadow-lg shadow-orange-200">
-              Explore Properties →
-            </Link>
-            <Link href="/owner" className="px-8 py-4 bg-white border border-[#E5E7EB] hover:border-[#FB923C] text-[#374151] font-semibold rounded-xl transition-all">
-              List Property Free
-            </Link>
-          </div>
+          <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-3 rounded-2xl bg-slate-900 px-5 py-4 text-left text-white"><div><h2 className="font-bold text-amber-300">Earn by Sharing Properties</h2><p className="mt-1 text-sm">Share your catalogue and earn referral rewards. Free to join.</p></div><div className="w-full sm:w-auto">{user?<Link href="/partner" className="block rounded-xl bg-amber-400 px-4 py-3 text-center text-sm font-bold text-slate-950">Open Partner Portal →</Link>:<GoogleButton destination="/partner" label="Join as Seller Partner with Google"/>}<Link className="mt-2 block text-center text-xs font-semibold text-amber-200 underline" href="/earn">How rewards work</Link></div></div>
         </div>
       </section>
 
       <div className="mx-auto max-w-3xl px-6 pb-6"><ZeroSpamBadge /></div>
       {/* Search bar */}
-      <section className="bg-[#FAFAF9] py-10 px-6 border-y border-[#E5E7EB]">
+      <section className="bg-[#FAFAF9] py-4 px-4 border-y border-[#E5E7EB]">
         <div className="max-w-4xl mx-auto">
           <DiscoverySearch cities={(cityRows || []).map(p => p.city).filter(Boolean)} />
+        </div>
+      </section>
+
+      {/* Featured Properties */}
+      <section className="bg-white py-6 px-4">
+        <div className="max-w-6xl mx-auto">
+          <div className="flex items-end justify-between mb-4">
+            <div>
+              <p className="text-sm font-medium text-[#FB923C] mb-2">Featured Listings</p>
+              <h2 className="text-xl sm:text-3xl font-heading font-800 text-[#111827]">Handpicked for You</h2>
+            </div>
+            <Link href="/properties" className="text-sm text-[#FB923C] font-medium hover:underline">View all →</Link>
+          </div>
+          {propertiesError ? <p role="alert">Properties could not be loaded. Please refresh and try again.</p> : properties && properties.length > 0 ? (
+            <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-5">
+              {(properties as Property[]).slice(0,6).map(raw => {
+                const p = hideOwnerContact({...raw,is_featured:raw.is_featured||!!promoted(raw)})
+                return <PropertyCard key={p.id} property={p} userId={userId ?? undefined} savedIds={savedIds} />
+              })}
+            </div>
+          ) : (
+            <div className="text-center py-20 bg-[#FAFAF9] rounded-2xl border border-[#E5E7EB]">
+              <div className="text-5xl mb-4">🏗️</div>
+              <h3 className="font-heading text-xl font-700 mb-2 text-[#111827]">Properties Coming Soon</h3>
+              <p className="text-[#6B7280] text-sm">We're adding new properties daily. Check back soon!</p>
+            </div>
+          )}
         </div>
       </section>
 
@@ -106,33 +128,6 @@ export default async function HomePage() {
             <p className="text-[#6B7280] mt-2 text-sm">Choose your property needs and get a callback.</p>
           </div>
           <AIQuestionnaire userId={userId} />
-        </div>
-      </section>
-
-      {/* Featured Properties */}
-      <section className="bg-white py-16 px-6">
-        <div className="max-w-6xl mx-auto">
-          <div className="flex items-end justify-between mb-10">
-            <div>
-              <p className="text-sm font-medium text-[#FB923C] mb-2">Featured Listings</p>
-              <h2 className="text-3xl font-heading font-800 text-[#111827]">Handpicked for You</h2>
-            </div>
-            <Link href="/properties" className="text-sm text-[#FB923C] font-medium hover:underline">View all →</Link>
-          </div>
-          {propertiesError ? <p role="alert">Properties could not be loaded. Please refresh and try again.</p> : properties && properties.length > 0 ? (
-            <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-5">
-              {(properties as Property[]).slice(0,6).map(raw => {
-                const p = hideOwnerContact({...raw,is_featured:raw.is_featured||!!promoted(raw)})
-                return <PropertyCard key={p.id} property={p} userId={userId ?? undefined} />
-              })}
-            </div>
-          ) : (
-            <div className="text-center py-20 bg-[#FAFAF9] rounded-2xl border border-[#E5E7EB]">
-              <div className="text-5xl mb-4">🏗️</div>
-              <h3 className="font-heading text-xl font-700 mb-2 text-[#111827]">Properties Coming Soon</h3>
-              <p className="text-[#6B7280] text-sm">We're adding new properties daily. Check back soon!</p>
-            </div>
-          )}
         </div>
       </section>
 

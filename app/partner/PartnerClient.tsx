@@ -73,7 +73,7 @@ export default function PartnerClient({
       </Panel>
       <Panel name="Share">
         <section>
-          <h2 className="text-xl font-bold">Properties to Share</h2>
+          <h2 id="share-properties" className="scroll-mt-24 text-xl font-bold">Properties to Share</h2>
           <p className="mt-1 mb-4 text-sm text-slate-600">
             Browse active published listings. The Orenzaa Verified badge appears
             only on reviewed listings.
