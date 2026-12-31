@@ -1,6 +1,6 @@
 export const PARTNER_CITIES = ['Lucknow', 'Ayodhya', 'Gonda', 'Gorakhpur', 'Delhi-NCR', 'Others'] as const
 export const PARTNER_BACKGROUNDS = ['Homemaker / Community Connector', 'Social Club / Kitty Group Lead', 'CA / Finance / Banker', 'Business / Trader', 'Insurance / Advisor', 'Creator / Community / Other'] as const
-export const PAYOUT_POLICY = 'Earn ₹15 for each paid dossier and 30% of each dealer unlock. Withdraw from ₹500 after KYC verification.'
+export const PAYOUT_POLICY = 'Earn ₹70 for each paid dossier and 30% of each dealer unlock. Withdraw from ₹500 after KYC verification.'
 export const PARTNER_TERMS = 'I agree to share verified listings honestly, disclose referral rewards and make no false promises. Rewards depend on paid dossiers and dealer unlocks. Withdrawals require verified KYC and a balance of at least ₹500.'
 export const PARTNER_STAGES = ['Lead Captured', 'Visit Scheduled', 'Visited', 'Deal Closed', 'Reward Paid'] as const
 export function partnerStage(stage:string):typeof PARTNER_STAGES[number] {

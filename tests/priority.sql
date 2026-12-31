@@ -54,8 +54,9 @@ for k in 1..6 loop
  perform public.marketplace('unlock',jsonb_build_object('id',l,'price',1537.8,'exclusive',true));
  end if;
 end loop;
-if (select sum(amount) from orenzaa_private.market where kind='credit' and uid=u)<>1036.34 then raise exception 'Reward mismatch';end if;
-if (select sum((body->>'platform')::numeric) from orenzaa_private.market where kind='payment' and body->>'product'='dossier')<>519 then raise exception 'Split mismatch';end if;
+if (select sum(amount) from orenzaa_private.market where kind='credit' and uid=u)<>1311.34 then raise exception 'Reward mismatch';end if;
+if (select count(*) from orenzaa_private.market where kind='credit' and body->>'source'='dossier' and amount=70)<>5 or (select count(*) from orenzaa_private.market where kind='payment' and body->>'platform'='29')<>5 or (select count(*) from orenzaa_private.market where kind='payment' and body->>'platform'='99')<>1 then raise exception 'Wrong partner or direct payment split';end if;
+if (select sum((body->>'platform')::numeric) from orenzaa_private.market where kind='payment' and body->>'product'='dossier')<>244 then raise exception 'Split mismatch';end if;
 
 perform set_config('request.jwt.claim.sub','',true);
 x:=jsonb_build_object('mobile','9000000001','name','Cold buyer','city','Lucknow','consent',true,'ticket',repeat('b',64),'category','Rent');

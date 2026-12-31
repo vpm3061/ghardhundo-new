@@ -69,10 +69,10 @@ export default async function Earn() {
           <h2 className="pt-2 font-bold">How rewards work</h2>
           {[
             [
-              '₹15',
-              'For each referred buyer who pays ₹99 for a priority dossier.',
+              '₹70',
+              'Your share of each ₹99 priority dossier purchased through your referral. Orenzaa retains ₹29.',
             ],
-            ['30%', 'Of each dealer unlock fee on your referred leads.'],
+            ['30%', 'Of each dealer unlock fee on your referred leads. For example, a ₹399 unlock earns you ₹119.70.'],
             [
               '₹500',
               'Monthly bonus for new partners with five distinct paid dossier buyers and ₹2,500 in referral revenue from dossiers and dealer unlocks.',

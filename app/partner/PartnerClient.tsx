@@ -1,7 +1,7 @@
 'use client'
 import { Panel } from '@/components/Dashboard'
 import Market from '@/components/Market'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
@@ -40,11 +40,22 @@ export default function PartnerClient({
   kycSetup?: boolean
 }) {
   const router = useRouter()
-  const picks = properties
-    .filter(
-      (p) => p.photos?.[0] && p.rera_number && (p.monthly_rent || p.price_min),
-    )
-    .slice(0, 3)
+  const [day, rotate] = useState(0)
+  useEffect(() => {
+    const update = () => rotate(Math.floor((Date.now() + 19800000) / 86400000))
+    update()
+    const timer = setInterval(update, 60000)
+    return () => clearInterval(timer)
+  }, [])
+  const eligible = properties.filter(
+    (p) => p.photos?.[0] && p.rera_number && (p.monthly_rent || p.price_min),
+  )
+  const picks = eligible.length
+    ? [
+        ...eligible.slice(day % eligible.length),
+        ...eligible.slice(0, day % eligible.length),
+      ].slice(0, 3)
+    : []
   const ranked = [...picks, ...properties.filter((p) => !picks.includes(p))]
   useEffect(() => {
     if (!portal.member) return
@@ -81,11 +92,12 @@ export default function PartnerClient({
       <Panel name="Share">
         <section>
           <h2 id="share-properties" className="scroll-mt-24 text-xl font-bold">
-            Properties to Share
+            Today’s Sharing Kit
           </h2>
           <p className="mt-1 mb-4 text-sm text-slate-600">
-            Browse active published listings. The Orenzaa Verified badge appears
-            only on reviewed listings.
+            Start with today’s picks. Save a poster or status and copy your
+            tracked caption. The Orenzaa Verified badge appears only on reviewed
+            listings.
           </p>
           {properties.length > 0 && (
             <div className="mb-5 space-y-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
@@ -149,7 +161,7 @@ export default function PartnerClient({
                   >
                     {picks.includes(p) && (
                       <p className="bg-amber-50 px-4 py-2 text-xs font-semibold text-amber-900">
-                        Recommended · Photo, price and RERA available
+                        Today’s pick · Photo, price and RERA available
                       </p>
                     )}
                     {p.photos?.[0] && (
@@ -188,6 +200,12 @@ export default function PartnerClient({
                       </span>
                       <p className="text-xs text-slate-500">
                         RERA ID: {p.rera_number || 'Not provided'}
+                      </p>
+                      <p className="rounded-lg bg-slate-50 p-3 text-xs">
+                        Buyer tip ·{' '}
+                        {p.listing_intent === 'rent'
+                          ? 'Check the deposit, notice period and maintenance charges before signing.'
+                          : 'Ask for the carpet area and a written breakdown of charges before booking.'}
                       </p>
                       <PartnerPoster
                         p={p}

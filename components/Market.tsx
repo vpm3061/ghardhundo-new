@@ -533,6 +533,18 @@ export default function Market({
     ? 'expert'
     : kind || (profile.signup_role === 'builder' ? 'builder' : 'owner')
   const leads = data.leads.filter((l) => !partner || l.partner === code)
+  const qualified = leads.filter(
+    (l) => Number(l.earned) > 0 && l.state !== 'refund_review',
+  ).length
+  const level =
+    qualified >= 50
+      ? 'Platinum'
+      : qualified >= 20
+        ? 'Gold'
+        : qualified >= 5
+          ? 'Silver'
+          : 'Bronze'
+  const target = qualified >= 20 ? 50 : qualified >= 5 ? 20 : 5
   const shown = admin
     ? leads.filter((l) => {
         const raw = data.rows.find((r) => r.id === l.id)?.body
@@ -1028,6 +1040,59 @@ export default function Market({
             {partner && tab === 'Share' && (
               <>
                 <div className={panel}>
+                  <section className="space-y-3 rounded-xl bg-slate-900 p-4 text-white">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <h2 className="text-lg font-bold">My business</h2>
+                      <strong className="rounded-full bg-amber-200 px-3 py-1 text-slate-900">
+                        {level} Partner
+                      </strong>
+                    </div>
+                    <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                      {Object.entries({
+                        Enquiries: leads.length,
+                        'Paid dossiers': orders.filter(
+                          (r) =>
+                            r.kind === 'credit' && r.body.source === 'dossier',
+                        ).length,
+                        'Dealer unlocks': orders.filter(
+                          (r) =>
+                            r.kind === 'credit' && r.body.source === 'unlock',
+                        ).length,
+                        'Rewards credited': money(total('credit')),
+                      }).map(([label, n]) => (
+                        <div key={label}>
+                          <strong className="block text-xl">{n}</strong>
+                          {label}
+                        </div>
+                      ))}
+                    </div>
+                    <progress
+                      className="w-full accent-amber-400"
+                      max={target}
+                      value={Math.min(target, qualified)}
+                    />
+                    <p className="text-xs">
+                      {qualified} rewarded enquiries ·{' '}
+                      {qualified >= 50
+                        ? 'Highest level reached'
+                        : target -
+                          qualified +
+                          ' more to reach ' +
+                          (target === 5
+                            ? 'Silver'
+                            : target === 20
+                              ? 'Gold'
+                              : 'Platinum')}
+                      . Levels recognise progress and do not change payouts.
+                    </p>
+                  </section>
+                  <p className="rounded-xl bg-emerald-50 p-3 text-emerald-950">
+                    <strong>
+                      Earn ₹70 of each ₹99 referred dossier payment
+                    </strong>{' '}
+                    plus 30% of each dealer unlock fee. A ₹399 unlock earns
+                    ₹119.70. Sharing alone does not earn a reward.
+                  </p>
                   <h2 className="text-lg font-bold">My storefront</h2>
                   <ul className="flex flex-wrap gap-3 text-xs font-medium text-slate-600">
                     <li>✓ Partner ID created</li>
@@ -1147,7 +1212,7 @@ export default function Market({
                       buyers. Ask permission before sending details privately.
                     </li>
                     <li>
-                      Check Leads for progress. Earn ₹15 per paid dossier, 30%
+                      Check Leads for progress. Earn ₹70 per paid dossier, 30%
                       of each dealer unlock. Track your monthly bonus under
                       Share.
                     </li>
@@ -1645,14 +1710,13 @@ export default function Market({
                     {new Date(r.created).toLocaleDateString('en-IN')} ·{' '}
                     {r.body.product || r.body.source || r.kind} ·{' '}
                     {money(r.amount)}{' '}
-                    {admin && (
-                      <span>
-                        {r.body.reference || r.body.payment} · {r.state}
-                      </span>
-                    )}
                     {admin &&
+                      r.kind === 'payment' &&
                       r.body.product === 'dossier' &&
-                      ' · Platform ' + money(Number(r.body.platform))}{' '}
+                      ' · Platform ' +
+                        money(Number(r.body.platform)) +
+                        ' · Partner ' +
+                        money(r.amount - Number(r.body.platform))}{' '}
                     · {r.state} {r.body.payment} {r.body.reference}
                     {admin && (
                       <>
